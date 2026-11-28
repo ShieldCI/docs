@@ -1,10 +1,10 @@
 ---
 title: Frontend Vulnerable Dependencies Analyzer
 seoTopic: Vulnerable npm Packages
-description: Scans npm and yarn dependencies for known security vulnerabilities using npm audit and yarn audit
+description: Scans npm, yarn and pnpm dependencies for known security vulnerabilities using npm audit, yarn audit and pnpm audit
 icon: shield-alert
 outline: [2, 3]
-tags: dependencies,npm,yarn,vulnerabilities,frontend,javascript
+tags: dependencies,npm,yarn,pnpm,vulnerabilities,frontend,javascript
 ---
 
 # Frontend Vulnerable Dependencies Analyzer
@@ -15,7 +15,7 @@ tags: dependencies,npm,yarn,vulnerabilities,frontend,javascript
 
 ## What This Checks
 
-Scans your npm and yarn dependencies for known security vulnerabilities using npm audit and yarn audit. Identifies packages with CVEs, security advisories, outdated versions, and missing lock files that expose your application to attacks through the frontend dependency chain.
+Scans your npm, yarn and pnpm dependencies for known security vulnerabilities using npm audit, yarn audit and pnpm audit. The tool follows the lock file: `package-lock.json` is audited with npm, `yarn.lock` with yarn and `pnpm-lock.yaml` with pnpm, in that order when a project has more than one. Identifies packages with CVEs, security advisories, outdated versions, and missing lock files that expose your application to attacks through the frontend dependency chain.
 
 ## Why It Matters
 
@@ -46,6 +46,10 @@ npm audit fix --dry-run
 # For yarn
 yarn upgrade
 yarn audit
+
+# For pnpm
+pnpm update
+pnpm audit
 ```
 
 **Scenario 2: Breaking Changes Required**
@@ -71,6 +75,11 @@ git commit -m "Add package lock file"
 yarn install
 git add yarn.lock
 git commit -m "Add yarn lock file"
+
+# Or for pnpm
+pnpm install
+git add pnpm-lock.yaml
+git commit -m "Add pnpm lock file"
 ```
 
 ### Proper Fix (60 minutes)
