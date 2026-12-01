@@ -399,7 +399,7 @@ Security analyzers focus on identifying and preventing security vulnerabilities 
 <AnalyzerCard
   title="Cookie Domain"
   description="Detects unnecessary cookie domain configuration that makes cookies less restrictive"
-  severity="critical"
+  severity="high"
   link="/analyzers/security/cookie-domain"
   pro
 />

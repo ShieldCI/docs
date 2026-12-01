@@ -11,7 +11,7 @@ pro: true
 
 | Analyzer ID       | Category     | Severity   | Time To Fix  |
 | ------------------| :----------: |:----------:| ------------:|
-| `cookie-domain` | 🛡️ Security  | Critical| 1 minute   |
+| `cookie-domain` | 🛡️ Security  | High| 1 minute   |
 
 ## What This Checks
 
@@ -21,6 +21,7 @@ Validates that the `session.domain` configuration is only set when your applicat
 - Checks if `session.domain` is set in configuration
 - Analyzes route definitions for subdomain routing patterns
 - Flags unnecessary domain configuration when no subdomain routes exist
+- Checks that a `__Host-` or `__Secure-` session cookie is Secure (and, for `__Host-`, has path `/` and no domain), whether or not `session.domain` is set
 
 ## Why It Matters
 
