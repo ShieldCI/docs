@@ -11,7 +11,7 @@ pro: true
 
 | Analyzer ID        | Category     | Severity   | Time To Fix  |
 | -------------------| :----------: |:----------:| ------------:|
-| `sanctum-security` | 🛡️ Security  | High    | 10 minutes   |
+| `sanctum-security` | 🛡️ Security  | Medium  | 10 minutes   |
 
 ## What This Checks
 
@@ -19,9 +19,9 @@ Validates Laravel Sanctum token configuration and security. Checks for:
 
 - Sanctum config file is published (allows customising all Sanctum settings)
 - Token creation uses explicit abilities/scopes
-- Token abilities are enforced via middleware or `tokenCan()` (not just created)
+- Token abilities are enforced via middleware, `tokenCan()` or `tokenCant()` when the app creates tokens
 - Stateful domains are explicitly listed — no wildcards
-- `HasApiTokens` trait is present on the User model
+- `HasApiTokens` trait is present on the User model (reported by [Passport Security](/analyzers/security/passport-security) instead when Passport is installed)
 - Token prefix is set for monitoring and log identification
 - `sanctum:prune-expired` is scheduled when token expiration is configured
 
