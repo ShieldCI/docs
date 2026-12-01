@@ -21,6 +21,7 @@ pro: true
 - Validates Vite manifest presence when a Vite config file is detected
 - Checks manifest file readability and JSON validity
 - Supports both `public/build/manifest.json` and `public/build/.vite/manifest.json` paths for Vite
+- Accepts a Vite manifest built where your Vite config sends it, when `buildDirectory` and `publicDirectory` (laravel-vite-plugin) or `build.outDir` and `build.manifest` (Vite) are set as plain strings
 
 ## Why It Matters
 
