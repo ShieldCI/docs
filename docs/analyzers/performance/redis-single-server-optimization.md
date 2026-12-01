@@ -63,11 +63,20 @@ ls -la /var/run/redis/redis.sock
 
 #### 2. Update Laravel Configuration
 
-**In `config/database.php`:**
+The socket setting depends on the Redis client.
+
+**PhpRedis (Laravel's default client)** takes the socket path as the host, with port `0`. In `.env`:
+
+```ini
+REDIS_HOST=/var/run/redis/redis.sock
+REDIS_PORT=0
+```
+
+**Predis** takes `scheme` and `path`. In `config/database.php`:
 
 ```php
 'redis' => [
-    'client' => env('REDIS_CLIENT', 'phpredis'),
+    'client' => env('REDIS_CLIENT', 'predis'),
 
     'default' => [
         'scheme' => 'unix',
@@ -85,12 +94,7 @@ ls -la /var/run/redis/redis.sock
 ],
 ```
 
-**In `.env`:**
-
-```ini
-REDIS_SOCKET=/var/run/redis/redis.sock
-REDIS_PASSWORD=null
-```
+If a connection sets `url` (`REDIS_URL`), the url overrides these keys, so point the url at the socket instead (PhpRedis: `redis://%2Fvar%2Frun%2Fredis%2Fredis.sock:0`; Predis: `unix://localhost?scheme=unix&path=/var/run/redis/redis.sock`) or remove it.
 
 ### Common Socket Paths
 
@@ -200,7 +204,7 @@ The analyzer checks your Laravel `APP_ENV` setting and only runs when it maps to
 
 **Additional behavior:**
 - Checks all Redis connections in `config/database.php`
-- Reports higher severity for the default/primary connection
+- Reports higher severity for connections used by the Redis cache store (including its lock connection), queue, session or broadcaster
 
 ## References
 
