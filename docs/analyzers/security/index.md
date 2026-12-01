@@ -198,7 +198,7 @@ Security analyzers focus on identifying and preventing security vulnerabilities 
 <AnalyzerCard
   title="Sanctum Security"
   description="Validates Laravel Sanctum token configuration, expiration settings, and SPA middleware setup"
-  severity="high"
+  severity="medium"
   link="/analyzers/security/sanctum-security"
   pro
 />
