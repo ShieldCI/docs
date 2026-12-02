@@ -102,7 +102,7 @@ ASSET_URL=https://your-zone.b-cdn.net
 
 ## ShieldCI Configuration
 
-This analyzer is automatically skipped in CI environments (`$runInCI = false`) and only runs in production and staging environments. It also skips when no compiled assets are detected (no `public/mix-manifest.json` or `public/build/manifest.json`).
+This analyzer is automatically skipped in CI environments (`$runInCI = false`) and only runs in production and staging environments. It also skips when no compiled assets are detected (no `public/mix-manifest.json`, and no Vite manifest in `public/build` or wherever `vite.config` sends the build inside a public directory).
 
 **Why skip in CI and development?**
 - CDN setup is a deployment concern, not a CI or local development concern
