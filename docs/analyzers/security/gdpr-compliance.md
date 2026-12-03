@@ -15,7 +15,8 @@ pro: true
 
 ## What This Checks
 
-Scans `app/Models/User.php`, `app/Models/Profile.php`, `app/Models/Customer.php`,
+Scans the User model (the one your default auth guard's provider names in `config/auth.php`, else
+`app/Models/User.php` or `app/User.php`), `Profile` and `Customer` models in `app/Models/` or `app/`,
 `database/migrations/`, `routes/web.php`, `routes/api.php`, and `config/logging.php`
 for technical GDPR compliance signals. Checks for:
 
