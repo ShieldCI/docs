@@ -23,7 +23,7 @@ for technical GDPR compliance signals. Checks for:
 - **Encryption at rest** - `encrypted` casts in `User`, `Profile`, and `Customer` models for sensitive personal fields that are actually present and not already encrypted (e.g. `phone`, `address`, `national_id`). Identifier fields such as `email`, `password`, and `remember_token` are intentionally excluded, and a model with no encryptable sensitive field (e.g. a thin auth model with only `name`, `email`, `password`) is not flagged.
 - **Privacy policy route** - a `/privacy` or `/privacy-policy` route in web or API route files
 - **Data export capability (Article 20)** - an export controller, export route, `app/Exports/` directory, or `export` / `downloadData` method on the User model
-- **PII protection in logs** - log sanitization (`SanitizeLog`, `mask`, `redact`, `scrub`, `replace_placeholders`) in `config/logging.php` or a custom processor in `app/Logging/`
+- **PII protection in logs** - log sanitization (`mask`, `redact`, `scrub`, `sanitize`, `anonymize`, `obfuscate`) in `config/logging.php` or in a custom processor anywhere under `app/Logging/`
 
 ::: tip SoftDeletes is not sufficient for true erasure
 `SoftDeletes` preserves all personal data in the database: soft-deleted records are still
