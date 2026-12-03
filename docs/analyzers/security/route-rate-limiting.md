@@ -19,9 +19,9 @@ Validates that public API endpoints have rate limiting configured. Checks for:
 
 - Custom rate limiter definitions in service providers (`RateLimiter::for()`)
 - `Limit::none()` usage in rate limiter definitions (effectively disables limiting)
-- API routes without throttle middleware, on the routes or on the `api` middleware group they are loaded under
-- Webhook routes without throttle middleware, on the routes or on the `api` middleware group they are loaded under (severity reduced to Low when webhook signature verification middleware is present)
-- Global rate limiter in API middleware group
+- API routes without throttle middleware, on the route, an enclosing group, or the `api` middleware group they are loaded under
+- Webhook routes without throttle middleware, on the route, an enclosing group, or the `api` middleware group they are loaded under (severity reduced to Low when the route has webhook signature verification middleware)
+- Global rate limiter in API middleware group, or throttle middleware on every route in `routes/api.php`
 
 ::: tip Auth route throttle checking
 Login, register, and password reset route throttling is handled by the [Login Throttling](/analyzers/security/login-throttling) analyzer, which provides deeper inspection including controller-level detection and Fortify/Breeze/Jetstream awareness.
