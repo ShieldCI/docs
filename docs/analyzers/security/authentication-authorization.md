@@ -436,6 +436,7 @@ A route is protected when Laravel runs authentication middleware for it. The ana
 - A `withoutMiddleware()` or `excluded_middleware` in a registered file keeps the registration's middleware when every name it excludes is provably not a middleware group and does not remove authentication: a name with a parameter such as `throttle:api`, a class, or a bare alias such as `throttle` or `verified` that maps to a class. Any other exclusion, such as a group name or a name the analyzer cannot resolve, checks the file's routes on their own middleware.
 - The middleware of a group whose callback requires a route file directly, such as `Route::middleware('auth')->group(function () { require __DIR__.'/members.php'; })`, also as `return require ...;` or `$routes = require ...;`, and on `$router->group(['middleware' => 'auth'], ...)` or `$router->middleware('auth')->group(...)` where `$router` is the router Laravel passes in. A require inside a macro, a stored closure, a function, an `if` or a loop is not credited, since it may run outside the group or not at all.
 - `can:` middleware, from `->can('manage')` or, on Laravel 11 and later, a `'can' => [['manage']]` group attribute or action key.
+- A resource's middleware per action, as Laravel builds it: `->middlewareFor()` and `->withoutMiddlewareFor()`, and the `middleware`, `excluded_middleware` and `middleware_for` keys of its options array. A resource is flagged when one of its write actions (`store`, `update`, `destroy`) runs without authentication; its read actions are checked as GET routes. A later `->middleware()` on a resource replaces the middleware set before it, including the registrar's, and only its first argument applies.
 
 `withoutMiddleware()` excludes only its first argument (a name or a list), as in Laravel, on groups and on routes alike. Excluding the `Authenticate` class removes a plain `auth` (and an `auth` alias pointing at a subclass of it), but keeps `auth:<guard>` and `auth.basic`, as Laravel's router does. A route that excludes `auth`, `Authenticate` or `AuthenticateWithBasicAuth` itself, with `withoutMiddleware()` or the `excluded_middleware` key of its action array, is read as deliberately public, even when its controller applies authentication.
 
@@ -450,6 +451,9 @@ Route::post('/invoices', ['middleware' => 'auth', 'uses' => 'App\Http\Controller
 Route::controller(OrderController::class)->middleware('auth')->group(function () {
     Route::post('/orders', 'store');
 });
+
+Route::resource('photos', PhotoController::class)
+    ->middlewareFor(['store', 'update', 'destroy'], 'auth');
 ```
 
 #### Custom Auth Middleware Detection
