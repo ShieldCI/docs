@@ -272,6 +272,18 @@ php artisan cache:clear
 4. **Different PHP versions:**
    - Ensure CI uses the same PHP version as production
 
+### Report Upload Rejected: Project Archived
+
+**Symptoms:** No new reports reach ShieldCI. The upload failure does not itself fail the CI job (it is only a warning), so it is easy to miss. The CI log shows:
+
+```
+Failed to send report: This project is archived. Unarchive it in the ShieldCI dashboard to resume uploads.
+```
+
+**Cause:** The project the `SHIELDCI_TOKEN` belongs to has been archived. ShieldCI answers uploads for an archived project with `403` and the error code `project_archived`. The token itself is still valid.
+
+**Solution:** A team owner or admin can unarchive the project from its page in the ShieldCI dashboard, or with the [Unarchive Project](/api/projects#unarchive-project) API endpoint. Uploads resume with the same token. If the team is at its project limit, archive or delete another project first, or have the team owner upgrade their plan.
+
 ### Exit Code Issues
 
 **Problem:** ShieldCI returns wrong exit code

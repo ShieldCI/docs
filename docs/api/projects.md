@@ -1,6 +1,6 @@
 ---
 title: Projects
-description: Create, read, update, and delete ShieldCI projects and their API tokens via the REST API v1
+description: Create, read, update, archive, and delete ShieldCI projects and their API tokens via the REST API v1
 icon: folder-open
 outline: [2, 2]
 tags: api,v1,projects
@@ -24,7 +24,7 @@ The `{project}` URL parameter is always the project's **UUID** (`data.id` in lis
 
 Requires ability: **read**
 
-Returns a paginated list of projects belonging to the authenticated user's current team, ordered by creation date descending. Each project includes its latest report summary if one exists.
+Returns a paginated list of projects belonging to the authenticated user's current team, ordered by creation date descending. Each project includes its latest report summary if one exists. Archived and active projects are both listed unless you pass `archived`.
 
 ### Request
 
@@ -32,6 +32,11 @@ Returns a paginated list of projects belonging to the authenticated user's curre
 |--------|-------|----------|
 | `Authorization` | `Bearer shieldci_{token}` | Yes |
 | `Accept` | `application/json` | Recommended |
+
+| Query parameter | Type | Description |
+|-----------------|------|-------------|
+| `page` | integer | Page number (default `1`) |
+| `archived` | boolean | `true` or `1` lists only archived projects; `false` or `0` lists only active ones. Omit it to list both. |
 
 ```bash
 curl "https://shieldci.com/api/v1/projects?page=1" \
@@ -127,6 +132,7 @@ curl "https://shieldci.com/api/v1/projects?page=1" \
 |--------|-----------|
 | `401` | Missing or invalid token |
 | `403` | Token lacks `read` ability or no active subscription |
+| `422` | `archived` is not one of `true`, `false`, `1`, `0` (an empty value is rejected too) |
 
 ---
 
@@ -134,9 +140,11 @@ curl "https://shieldci.com/api/v1/projects?page=1" \
 
 <Badge type="tip" text="POST" /> `/api/v1/projects`
 
-Requires ability: **write**
+Requires ability: **write** · Team role: **owner**, **admin** or **member**
 
 Creates a new project under the authenticated user's current team. Returns a one-time API token for use with the ShieldCI Laravel package.
+
+The number of active projects a team can have is set by the **team owner's** plan, whoever makes the request. [Archived](#archive-project) projects do not count toward it.
 
 ### Request
 
@@ -180,7 +188,7 @@ HTTP `201 Created`
     ...
   },
   "api_token": "Abc123...(40 characters)",
-  "message": "Project created successfully. Save the API token — it will only be shown once."
+  "message": "Project created successfully. Save the API token; it will only be shown once."
 }
 ```
 
@@ -189,8 +197,22 @@ HTTP `201 Created`
 | Status | Condition |
 |--------|-----------|
 | `401` | Missing or invalid token |
-| `403` | No team associated with this user |
+| `403` | Token lacks `write` ability, no active subscription, or not allowed to create projects in the current team (read-only role, no team, or the team's plan does not cover it) |
+| `403` | The team is at its owner's plan project limit - see [Project limit reached](#project-limit-reached) |
 | `422` | Validation failed - `name` missing, `laravel_version` invalid, `repository_url` not a valid URL |
+
+#### Project limit reached
+
+When the team already has as many active projects as its owner's plan allows, the request is refused and `message` says how to make room:
+
+```json
+{
+  "error": "Forbidden",
+  "message": "Your plan's project limit has been reached. Archive or delete a project, or upgrade your plan, to create a new one."
+}
+```
+
+That wording is sent to the team owner. An admin or member is told that the team owner or an admin can archive or delete a project, or the team owner can upgrade the plan.
 
 ---
 
@@ -228,7 +250,8 @@ Returns a `data` object with the same fields as the [List Projects](#list-projec
 | Status | Condition |
 |--------|-----------|
 | `401` | Missing or invalid token |
-| `404` | Project not found or user lacks permission to view it |
+| `403` | Token lacks `read` ability, no active subscription, or the user is not a member of the project's team |
+| `404` | Project not found |
 
 ---
 
@@ -236,7 +259,7 @@ Returns a `data` object with the same fields as the [List Projects](#list-projec
 
 <Badge type="warning" text="PUT" /> `/api/v1/projects/{project}`
 
-Requires ability: **write**
+Requires ability: **write** · Team role: **owner**, **admin** or **member**
 
 Updates a project's name, description, repository URL, Laravel version, or quality gate settings.
 
@@ -288,7 +311,9 @@ Returns the updated project in the same shape as [Get Project](#get-project).
 | Status | Condition |
 |--------|-----------|
 | `401` | Missing or invalid token |
-| `404` | Project not found or user lacks permission to update it |
+| `403` | Token lacks `write` ability, no active subscription, or the user is not an owner, admin or member of the project's team |
+| `403` | The project is archived, so it is read-only |
+| `404` | Project not found |
 | `422` | Validation failed |
 
 ---
@@ -297,7 +322,7 @@ Returns the updated project in the same shape as [Get Project](#get-project).
 
 <Badge type="danger" text="DELETE" /> `/api/v1/projects/{project}`
 
-Requires ability: **write**
+Requires ability: **write** · Team role: **owner** or **admin**
 
 Permanently deletes a project and all its reports.
 
@@ -328,7 +353,9 @@ curl -X DELETE "https://shieldci.com/api/v1/projects/550e8400-e29b-41d4-a716-446
 
 | Status | Condition |
 |--------|-----------|
-| `404` | Project not found or user lacks permission to delete it |
+| `401` | Missing or invalid token |
+| `403` | Token lacks `write` ability, no active subscription, or the user is not an owner or admin of the project's team |
+| `404` | Project not found |
 
 ---
 
@@ -336,7 +363,7 @@ curl -X DELETE "https://shieldci.com/api/v1/projects/550e8400-e29b-41d4-a716-446
 
 <Badge type="tip" text="POST" /> `/api/v1/projects/{project}/regenerate-token`
 
-Requires ability: **write**
+Requires ability: **write** · Team role: **owner**, **admin** or **member**
 
 Generates a new API token for the project and immediately invalidates the previous one. Use this if your existing token is compromised.
 
@@ -364,7 +391,7 @@ The new `api_token` is shown **only once** and replaces the previous token immed
 ```json
 {
   "api_token": "Xyz789...(40 characters)",
-  "message": "API token regenerated. Save the new token — it will only be shown once."
+  "message": "API token regenerated. Save the new token; it will only be shown once."
 }
 ```
 
@@ -372,7 +399,106 @@ The new `api_token` is shown **only once** and replaces the previous token immed
 
 | Status | Condition |
 |--------|-----------|
-| `404` | Project not found or user lacks permission to rotate its token |
+| `401` | Missing or invalid token |
+| `403` | Token lacks `write` ability, no active subscription, or the user is not an owner, admin or member of the project's team |
+| `403` | The project is archived, so it is read-only |
+| `404` | Project not found |
+
+---
+
+## Archive Project
+
+<Badge type="tip" text="POST" /> `/api/v1/projects/{project}/archive`
+
+Requires ability: **write** · Team role: **owner** or **admin**
+
+Archives a project. An archived project:
+
+- Rejects uploads from the ShieldCI package: its API token gets a `403` [`project_archived`](/getting-started/troubleshooting#report-upload-rejected-project-archived) response. The token is kept, so uploads resume after you unarchive.
+- Is read-only: [Update Project](#update-project), [Regenerate Token](#regenerate-token) and [Delete Report](/api/reports#delete-report) return `403`.
+- Keeps its reports and history, which stay readable.
+- Does not count toward the team's project limit.
+- Can still be [deleted](#delete-project).
+
+Archiving a project that is already archived returns it unchanged, so retrying the request is safe.
+
+### Request
+
+| Header | Value | Required |
+|--------|-------|----------|
+| `Authorization` | `Bearer shieldci_{token}` | Yes |
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `project` | UUID string | Project UUID |
+
+```bash
+curl -X POST "https://shieldci.com/api/v1/projects/550e8400-e29b-41d4-a716-446655440000/archive" \
+  -H "Authorization: Bearer shieldci_{token}"
+```
+
+### Response
+
+Returns the project in the same shape as [Get Project](#get-project), with `archived_at` set.
+
+### Errors
+
+| Status | Condition |
+|--------|-----------|
+| `401` | Missing or invalid token |
+| `403` | Token lacks `write` ability, no active subscription, or the user is not an owner or admin of the project's team |
+| `404` | Project not found |
+
+---
+
+## Unarchive Project
+
+<Badge type="tip" text="POST" /> `/api/v1/projects/{project}/unarchive`
+
+Requires ability: **write** · Team role: **owner** or **admin**
+
+Unarchives a project: its API token is accepted again and it can be edited. Because an active project counts toward the team's project limit, unarchiving is refused while the team is already at that limit.
+
+Unarchiving a project that is not archived returns it unchanged.
+
+### Request
+
+| Header | Value | Required |
+|--------|-------|----------|
+| `Authorization` | `Bearer shieldci_{token}` | Yes |
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `project` | UUID string | Project UUID |
+
+```bash
+curl -X POST "https://shieldci.com/api/v1/projects/550e8400-e29b-41d4-a716-446655440000/unarchive" \
+  -H "Authorization: Bearer shieldci_{token}"
+```
+
+### Response
+
+Returns the project in the same shape as [Get Project](#get-project), with `archived_at` set to `null`.
+
+### Errors
+
+| Status | Condition |
+|--------|-----------|
+| `401` | Missing or invalid token |
+| `403` | Token lacks `write` ability, no active subscription, or the user is not an owner or admin of the project's team |
+| `403` | The team is at its owner's plan project limit - see [Unarchive limit reached](#unarchive-limit-reached) |
+| `404` | Project not found |
+
+#### Unarchive limit reached
+
+```json
+{
+  "error": "Forbidden",
+  "message": "Your plan's project limit has been reached. Archive or delete another project, or upgrade your plan, to unarchive this one."
+}
+```
+
+That wording is sent to the team owner. An admin is told to archive or delete another project, or ask the team owner to upgrade the plan.
 
 ---
 

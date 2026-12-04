@@ -35,6 +35,8 @@ All endpoints require a valid Sanctum personal access token and an active subscr
 | `PUT` | `/api/v1/projects/{project}` | write | Update a project |
 | `DELETE` | `/api/v1/projects/{project}` | write | Delete a project |
 | `POST` | `/api/v1/projects/{project}/regenerate-token` | write | Regenerate a project's API token |
+| `POST` | `/api/v1/projects/{project}/archive` | write | Archive a project |
+| `POST` | `/api/v1/projects/{project}/unarchive` | write | Unarchive a project |
 | `GET` | `/api/v1/projects/{project}/reports` | read | List reports for a project |
 | `GET` | `/api/v1/reports/{report}` | read | Get a full report |
 | `DELETE` | `/api/v1/reports/{report}` | write | Delete a report |

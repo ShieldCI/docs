@@ -127,7 +127,7 @@ HTTP `201 Created`
     "created_at": "2026-05-13T10:00:00+00:00"
   },
   "plain_text_token": "shieldci_abc123...",
-  "message": "Token created successfully. Save the token — it will only be shown once."
+  "message": "Token created successfully. Save the token; it will only be shown once."
 }
 ```
 

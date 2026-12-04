@@ -41,8 +41,8 @@ Validation errors (HTTP `422`) add an `errors` object with per-field messages. T
 | `201` | Created | Resource created successfully |
 | `202` | Accepted | Request accepted for async processing (e.g., data export) |
 | `401` | Unauthenticated | No token, invalid token, or revoked token |
-| `403` | Forbidden | Valid token but insufficient ability, or no active subscription |
-| `404` | Not Found | Resource does not exist or belongs to another user |
+| `403` | Forbidden | Valid token but insufficient ability, unverified email address, no active subscription, not a member of the resource's team, a team role that does not allow the action, an [archived](/api/projects#archive-project) project, or the team's [project limit](/api/projects#project-limit-reached) |
+| `404` | Not Found | Resource does not exist, is another user's token or notification, or (on team member endpoints) the user is not a member of the team |
 | `409` | Conflict | Operation conflicts with current state (e.g., duplicate export) |
 | `422` | Unprocessable Entity | Validation failed - `errors` object contains field-level details |
 | `405` | Method Not Allowed | HTTP verb not supported for this endpoint |
@@ -84,6 +84,28 @@ The token is valid but lacks the ability required by the endpoint. [Create a new
 
 The authenticated user has no active ShieldCI subscription. REST API access is available on all paid plans.
 
+### 403 - Email Not Verified
+
+```json
+{
+  "error": "Email Not Verified",
+  "message": "Verify your email address to use the API."
+}
+```
+
+The account behind the token has not verified its email address yet.
+
+### 403 - Action Not Allowed
+
+```json
+{
+  "error": "Forbidden",
+  "message": "This action is unauthorized."
+}
+```
+
+The user cannot perform this action on this resource: they are not a member of the team the resource belongs to, their team role does not allow it, the project is [archived](/api/projects#archive-project) and so read-only, or (when creating a project) the team has no subscription coverage. Refusals at the team's [project limit](/api/projects#project-limit-reached) use the same `Forbidden` error but replace the message with how to make room.
+
 ### 404 - Not Found
 
 ```json
@@ -93,7 +115,7 @@ The authenticated user has no active ShieldCI subscription. REST API access is a
 }
 ```
 
-The resource does not exist, has been deleted, or belongs to a different user's account. Route model binding also returns 404 when access is denied (to avoid exposing resource existence).
+The resource does not exist or has been deleted. Another user's API token or notification also returns 404, as does a team member endpoint called for a user who is not on that team. A project, report or team that exists but that you cannot access returns [403](#_403-action-not-allowed) instead.
 
 ### 422 - Validation Failed
 
