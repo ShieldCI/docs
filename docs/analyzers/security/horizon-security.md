@@ -34,7 +34,7 @@ The gate is read from the parsed syntax tree, so it is found in any file under `
 - **Middleware configuration** - Flags when `config/horizon.php` only includes `web` middleware without `auth`, but only when no `viewHorizon` gate is configured. When a gate is present it already handles authorization, making `auth` middleware redundant.
 
 #### Redis Configuration Validation
-- **Redis password** - Flags when `config/database.php` has a hardcoded `null` or empty password for the Redis connection instead of using `env('REDIS_PASSWORD')`
+- **Redis password** - Flags each Redis connection in `config/database.php` whose password is a hardcoded `null` or empty string instead of `env('REDIS_PASSWORD')`
 
 ::: info Gate Severity Is Graded by Reach
 The gate defects above are not reported at a fixed level. Where the gate is registered decides the grade:
