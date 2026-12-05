@@ -104,8 +104,8 @@ curl "https://shieldci.com/api/v1/projects/550e8400-e29b-41d4-a716-446655440000/
 | Status | Condition |
 |--------|-----------|
 | `401` | Missing or invalid token |
-| `403` | Token lacks `read` ability or no active subscription |
-| `404` | Project not found or user lacks permission to view it |
+| `403` | Token lacks `read` ability, no active subscription, or the user is not a member of the project's team |
+| `404` | Project not found |
 
 ---
 
@@ -233,7 +233,7 @@ diagnose an analyzer that could not run.
 | Status | Condition |
 |--------|-----------|
 | `401` | Missing or invalid token |
-| `403` | Token lacks `read` ability or no active subscription |
+| `403` | Token lacks `read` ability, no active subscription, or the user is not a member of the team that owns the report's project |
 | `404` | Report not found, or the report's parent project does not exist |
 
 ---
@@ -242,7 +242,7 @@ diagnose an analyzer that could not run.
 
 <Badge type="danger" text="DELETE" /> `/api/v1/reports/{report}`
 
-Requires ability: **write**
+Requires ability: **write** · Team role: **owner** or **admin**
 
 Permanently deletes a single report.
 
@@ -274,7 +274,7 @@ curl -X DELETE "https://shieldci.com/api/v1/reports/6ba7b810-9dad-11d1-80b4-00c0
 | Status | Condition |
 |--------|-----------|
 | `401` | Missing or invalid token |
-| `403` | Token lacks `write` ability, no active subscription, or user lacks permission to delete |
+| `403` | Token lacks `write` ability, no active subscription, the user is not an owner or admin of the team that owns the report's project, or that project is [archived](/api/projects#archive-project) |
 | `404` | Report not found or the report's parent project does not exist |
 
 ---

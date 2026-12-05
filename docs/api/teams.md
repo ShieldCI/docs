@@ -69,7 +69,7 @@ curl https://shieldci.com/api/v1/teams \
 | `personal_team` | boolean | `true` if this is the user's automatically-created personal team |
 | `owner_id` | integer\|null | User ID of the team owner |
 | `member_count` | integer | Total number of team members |
-| `project_count` | integer | Total number of projects in this team |
+| `project_count` | integer | Number of active projects in this team; [archived](/api/projects#archive-project) projects are not counted |
 | `created_at` | string\|null | ISO 8601 creation timestamp |
 
 ### Errors
@@ -209,8 +209,8 @@ curl "https://shieldci.com/api/v1/teams/3" \
 | Status | Condition |
 |--------|-----------|
 | `401` | Missing or invalid token |
-| `403` | Token lacks `read` ability or no active subscription |
-| `404` | Team not found or user is not a member |
+| `403` | Token lacks `read` ability, no active subscription, or the user is not a member of the team |
+| `404` | Team not found |
 
 ---
 

@@ -53,7 +53,7 @@ A successful `201` response includes the token metadata and a one-time `plain_te
     "created_at": "2026-05-13T10:00:00.000000Z"
   },
   "plain_text_token": "shieldci_abc123...",
-  "message": "Token created successfully. Save the token — it will only be shown once."
+  "message": "Token created successfully. Save the token; it will only be shown once."
 }
 ```
 
@@ -109,6 +109,7 @@ HTTP/1.1 403 Forbidden
 |--------|-------|---------|-------|
 | `401` | `Unauthenticated` | `Authentication required.` | No token provided, token is invalid, or token has been revoked |
 | `403` | `Forbidden` | `This token does not have the required '{ability}' ability.` | Token exists but lacks the ability required by the endpoint |
+| `403` | `Email Not Verified` | `Verify your email address to use the API.` | Authenticated user has not verified their email address |
 | `403` | `Subscription Required` | `An active subscription is required to access the API.` | Authenticated user has no active subscription |
 
 All error responses use a consistent JSON envelope:
