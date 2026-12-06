@@ -420,7 +420,9 @@ A route file registered under several prefixes (for example by `withRouting()` a
 :::
 
 ::: info Fully-Public Route Groups
-A route **group** is not flagged when *every* route nested inside it is public or protects itself — either whitelisted in `public_routes`, registered with the `guest` (or `guest:<guard>`) middleware, declared with `withoutMiddleware('auth')`, or carrying its own `auth` middleware. A group is still flagged if it wraps even one route that needs protection.
+A route **group** is not flagged when *every* route nested inside it is public or protects itself — either whitelisted in `public_routes`, registered with guest middleware, declared with `withoutMiddleware('auth')`, or carrying its own `auth` middleware. A group is still flagged if it wraps even one route that needs protection.
+
+Guest middleware is the `guest` alias or the `RedirectIfAuthenticated` class, with or without a guard, a class an alias map registers as `guest`, or an app class extending `RedirectIfAuthenticated` that keeps its `handle()`. It counts on the route, its group or its action array, and in its controller's middleware when that covers the method the route runs. Guest middleware the route or a group excludes does not count.
 :::
 
 #### What Counts as Authentication
@@ -438,7 +440,7 @@ A route is protected when Laravel runs authentication middleware for it. The ana
 - `can:` middleware, from `->can('manage')` or, on Laravel 11 and later, a `'can' => [['manage']]` group attribute or action key.
 - A resource's middleware per action, as Laravel builds it: `->middlewareFor()` and `->withoutMiddlewareFor()`, and the `middleware`, `excluded_middleware` and `middleware_for` keys of its options array. A resource is flagged when one of its write actions (`store`, `update`, `destroy`) runs without authentication; its read actions are checked as GET routes. A later `->middleware()` on a resource replaces the middleware set before it, including the registrar's, and only its first argument applies.
 
-`withoutMiddleware()` excludes only its first argument (a name or a list), as in Laravel, on groups and on routes alike. Excluding the `Authenticate` class removes a plain `auth` (and an `auth` alias pointing at a subclass of it), but keeps `auth:<guard>` and `auth.basic`, as Laravel's router does. A route that excludes `auth`, `Authenticate` or `AuthenticateWithBasicAuth` itself, with `withoutMiddleware()` or the `excluded_middleware` key of its action array, is read as deliberately public, even when its controller applies authentication.
+`withoutMiddleware()` excludes only its first argument (a name or a list), as in Laravel, on groups and on routes alike. Excluding the `Authenticate` class removes a plain `auth` (and an `auth` alias pointing at a subclass of it), but keeps `auth:<guard>` and `auth.basic`, as Laravel's router does. A route that excludes `auth`, `Authenticate` or `AuthenticateWithBasicAuth` itself, with `withoutMiddleware()` or the `excluded_middleware` key of its action array, is read as deliberately public, even when its controller applies authentication. Excluding `auth` or `auth.basic` keeps an `auth:<guard>` (or `Authenticate::class.':<guard>'`) written directly on the route, in its controller's middleware or in its route file's registration, since Laravel's router excludes only the exact name.
 
 ```php
 // None of these routes is flagged
