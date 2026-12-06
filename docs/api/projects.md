@@ -259,9 +259,9 @@ Returns a `data` object with the same fields as the [List Projects](#list-projec
 
 <Badge type="warning" text="PUT" /> `/api/v1/projects/{project}`
 
-Requires ability: **write** · Team role: **owner**, **admin** or **member**
+Requires ability: **write** · Team role: **owner**, **admin** or **member** · Changing `settings`: **owner** or **admin**
 
-Updates a project's name, description, repository URL, Laravel version, or quality gate settings.
+Updates a project's name, description, repository URL, Laravel version, or settings.
 
 ### Request
 
@@ -276,17 +276,20 @@ Updates a project's name, description, repository URL, Laravel version, or quali
 | `description` | string | No | Description (max 1,000 characters) |
 | `repository_url` | string | No | Repository URL (max 500 characters) |
 | `laravel_version` | string | Yes | Laravel major version - one of `9`, `10`, `11`, `12`, `13` |
-| `settings` | object | No | Quality gate and tracker settings (see below) |
+| `settings` | object | No | Quality gate and ticket tracker settings (see below). Owner or admin only |
 
 #### `settings` Object
+
+Only the settings you send are changed; any you leave out keep their current values, so you can send a single setting. Unrecognised keys are ignored.
 
 | Field | Type | Description |
 |-------|------|-------------|
 | `settings.fail_on` | string\|null | Severity threshold for CI failure: `never`, `critical`, `high`, `medium`, `low` |
 | `settings.fail_threshold` | integer\|null | Minimum score (0–100) required to pass |
-| `settings.primary_tracker` | string\|null | Issue tracker: `internal` or a ticket provider value |
-| `settings.ticket_target_project_key` | string\|null | Required when `primary_tracker` is a ticket provider (max 100 chars) |
-| `settings.ticket_target_project_name` | string\|null | Display name for the ticket target project (max 255 chars) |
+| `settings.primary_tracker` | string\|null | Where issues are sent as tickets: `internal` (or `null`), or a connected ticket provider - `jira`, `linear`, `github_issues`, `asana`, `gitlab_issues`, `clickup`. `generic_webhook` passes validation but has no targets, so it cannot be set as the tracker |
+| `settings.ticket_target_project_key` | string\|null | The project, team, repository or list in the provider that receives the tickets (max 100 characters) |
+
+A member's request that includes any of these fields is refused with `403`, and nothing in it is saved, including the other fields. Validation runs first, so an invalid value returns `422` instead. Send `settings` as an object: `null` is rejected with `422`, while `{}` is accepted and changes nothing.
 
 ```bash
 curl -X PUT "https://shieldci.com/api/v1/projects/550e8400-e29b-41d4-a716-446655440000" \
@@ -302,9 +305,32 @@ curl -X PUT "https://shieldci.com/api/v1/projects/550e8400-e29b-41d4-a716-446655
   }'
 ```
 
+#### Ticket tracker
+
+To send tickets to a provider, set `primary_tracker` and `ticket_target_project_key` together:
+
+```json
+{
+  "name": "my-laravel-app",
+  "laravel_version": "12",
+  "settings": {
+    "primary_tracker": "jira",
+    "ticket_target_project_key": "SEC"
+  }
+}
+```
+
+- The team needs a verified connection to the provider. Connect it in the dashboard first: for a personal team on the project's **Integrations** page, for a shared team on the team's page.
+- Changing `primary_tracker` to a provider requires `ticket_target_project_key` in the same request. Keys belong to one provider, so the previous key is never carried over.
+- Sending only `ticket_target_project_key` changes the target within the current provider.
+- ShieldCI looks the target up with the provider and stores the provider's form of the key along with the target's display name. The display name cannot be set through the API; a `ticket_target_project_name` you send is ignored.
+- If the lookup fails for any other reason than the provider reporting that the target does not exist (the provider cannot be reached, rejects the connection's credentials, rate-limits the request, or returns an error), the key is still saved as sent, without a display name. Sending the same key again later retries the lookup. That retry never fails the request: if the lookup fails again, or the target or the connection changes meanwhile, the stored target is left as it is and the rest of the request is still saved.
+- Setting `primary_tracker` to `internal` or `null` removes the target. A key sent while the tracker stays `internal` is ignored.
+- Sending the stored tracker and key again changes nothing, and the provider is not contacted, unless the stored target has no display name (the lookup is then retried). The stored key is the provider's form of it, which can differ from the key you sent (for example a numeric id); sending your original key again starts a new lookup.
+
 ### Response
 
-Returns the updated project in the same shape as [Get Project](#get-project).
+Returns the updated project in the same shape as [Get Project](#get-project). The response does not include `settings`.
 
 ### Errors
 
@@ -312,9 +338,23 @@ Returns the updated project in the same shape as [Get Project](#get-project).
 |--------|-----------|
 | `401` | Missing or invalid token |
 | `403` | Token lacks `write` ability, no active subscription, or the user is not an owner, admin or member of the project's team |
-| `403` | The project is archived, so it is read-only |
-| `404` | Project not found |
-| `422` | Validation failed |
+| `403` | A member sent any of the `settings` fields (`message`: "Only team owners and admins can change project settings.") |
+| `403` | The project is archived, so it is read-only. A project archived while a `settings` change was being saved is refused too, with nothing saved (`message`: "This project was archived, so it was not updated.") |
+| `404` | Project not found, or deleted while a `settings` change was being saved |
+| `422` | Validation failed - `name` missing, `laravel_version` invalid, `repository_url` not a valid URL, `settings` not an object, or an invalid `settings` value |
+| `422` | The ticket tracker could not be set - see [Ticket tracker errors](#ticket-tracker-errors) |
+
+#### Ticket tracker errors
+
+These are returned as `422` validation errors on the field shown. `{Provider}` is the provider's name, such as `Jira` or `GitHub Issues`.
+
+| Field | Message | Cause |
+|-------|---------|-------|
+| `settings.ticket_target_project_key` | Please enter a target project or list for the selected tracker. | A provider tracker was set without a key, or the key was cleared |
+| `settings.ticket_target_project_key` | Could not find a {Provider} target with key '{key}'. Verify the value and try again. | The provider reported that it has no target with that key |
+| `settings.primary_tracker` | No verified {Provider} connection found for this team. | The team has not connected the provider, or the connection is not verified |
+| `settings.primary_tracker` | The {Provider} connection was replaced while you were saving. Reload the project and try again. | The provider was disconnected and connected again while the request was being saved |
+| `settings.primary_tracker` | The ticket tracker settings were changed while you were saving. Reload the project and try again. | The request sent `ticket_target_project_key` without `primary_tracker`, and someone else changed the tracker or key while it was being saved. A request that only retries the lookup for the stored key gets no error |
 
 ---
 
