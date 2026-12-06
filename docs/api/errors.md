@@ -104,7 +104,7 @@ The account behind the token has not verified its email address yet.
 }
 ```
 
-The user cannot perform this action on this resource: they are not a member of the team the resource belongs to, their team role does not allow it, the project is [archived](/api/projects#archive-project) and so read-only, or (when creating a project) the team has no subscription coverage. Refusals at the team's [project limit](/api/projects#project-limit-reached) use the same `Forbidden` error but replace the message with how to make room.
+The user cannot perform this action on this resource: they are not a member of the team the resource belongs to, their team role does not allow it, the project is [archived](/api/projects#archive-project) and so read-only, or (when creating a project) the team has no subscription coverage. Refusals at the team's [project limit](/api/projects#project-limit-reached) use the same `Forbidden` error but replace the message with how to make room. A member changing project settings, and a project archived while its [settings were being saved](/api/projects#update-project), also get their own message.
 
 ### 404 - Not Found
 
