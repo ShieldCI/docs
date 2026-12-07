@@ -23,6 +23,7 @@ This analyzer detects path traversal vulnerabilities where user input constructs
 - `file_get_contents($request->input('path'))` - reads an arbitrary file from the filesystem
 - `fopen($_GET['file'], 'r')` - opens a user-controlled file path
 - `unlink($request->input('name'))` - deletes a user-specified file
+- `copy($source, $request->input('dest'))` - writes to a user-controlled destination; `rename()`, `move_uploaded_file()`, `File::copy()` and `File::move()` destinations are checked too
 - Also covers: `file_put_contents()`, `readfile()`, `rename()`, `copy()`, `move_uploaded_file()`, `scandir()`, `opendir()`, `glob()`
 
 #### Include / Require with User Input (Critical)
