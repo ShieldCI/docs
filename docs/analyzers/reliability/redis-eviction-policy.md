@@ -16,7 +16,7 @@ pro: true
 ## What This Checks
 
 - Queries the live Redis server for the current `maxmemory-policy` via `CONFIG GET`
-- Validates the eviction policy is appropriate based on how your application uses Redis (cache, queue, session, Horizon)
+- Validates the eviction policy is appropriate based on how your application uses Redis (cache, queue, session, broadcasting, Horizon)
 - Detects when a cache-only Redis server uses `noeviction` (causes write errors when memory is full)
 - Detects when Redis stores persistent data (queues, sessions, Horizon) with an eviction policy that could delete jobs or sessions
 - Detects when multiple named connections (e.g. `cache` and `default`) resolve to the same host:port — since eviction policy is server-level, a cache-only connection is not flagged if its server also serves persistent data (changing the policy there would be dangerous)
@@ -184,7 +184,7 @@ The analyzer checks your Laravel `APP_ENV` setting and only runs when it maps to
 - `APP_ENV=production-us` → Maps to `production` → Runs
 - `APP_ENV=local` → Skipped (not production/staging)
 
-**Managed Redis (ElastiCache, Upstash, Memorystore, Redis Cloud):** Many managed Redis providers restrict the `CONFIG GET` command via ACL. The analyzer detects this and skips analysis for those connections rather than emitting false positives — no action required on your part.
+**Managed Redis (ElastiCache, Upstash, Memorystore, Redis Cloud):** Many managed Redis providers restrict the `CONFIG GET` command via ACL. The analyzer detects this and does not judge those connections rather than emitting false positives. It names them in its result, which is a warning when nothing else is found, and skips entirely when no connection can be checked.
 
 ## References
 
