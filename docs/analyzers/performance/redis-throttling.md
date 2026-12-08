@@ -18,7 +18,6 @@ pro: true
 When your application uses Redis, this analyzer suggests using `ThrottleRequestsWithRedis` instead of the standard `ThrottleRequests` middleware for more accurate rate limiting under high concurrency. Checks for:
 
 - `ThrottleRequests` middleware registered in global middleware when Redis is available
-- The `throttle` alias mapped to `ThrottleRequests` instead of `ThrottleRequestsWithRedis`
 - Routes using the non-Redis throttle middleware
 
 ## Why It Matters
