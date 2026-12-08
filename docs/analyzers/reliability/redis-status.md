@@ -18,12 +18,13 @@ pro: true
 
 This analyzer verifies Redis connectivity, health, and configuration across all configured connections. It performs a comprehensive series of checks on each Redis connection:
 
-- **PING test** - Sends a `PING` command and expects a `PONG` response to verify basic connectivity and authentication
+- **PING test** - Sends a `PING` command and expects a `PONG` response to verify basic connectivity and authentication; on a cluster, each node is pinged
 - **Read/write verification** - Writes a test key with a 60-second TTL, reads it back, and verifies the value matches, then cleans up
 - **Memory usage** - Retrieves Redis `INFO` and checks memory usage against `maxmemory`; warns at 80% usage, critical at 95%
 - **Connected clients** - Monitors connected client count against `maxclients`; warns at 80% capacity
 - **Persistence configuration** - For connections used by queues or sessions, verifies that AOF or RDB persistence is enabled
 - **All connections** - Tests every configured Redis connection (from `database.redis`), not just the default
+- **Unverified checks** - When the server refuses `INFO` or `CONFIG GET`, as managed Redis often does, the checks it could not run are named in the result, which is a warning instead of a pass
 
 ## Why It Matters
 
