@@ -18,7 +18,6 @@ pro: true
 Validates Laravel Scout search configuration for performance and security. Checks for:
 
 - Queued indexing disabled (blocks request processing)
-- Soft delete handling when models use `SoftDeletes`
 - Sensitive data exposure in `toSearchableArray()` returning full model
 - Development-only search drivers in production (null, collection)
 - Excessive chunk sizes (searchable and unsearchable) that may cause memory issues during imports
@@ -75,14 +74,7 @@ public function toSearchableArray(): array
 }
 ```
 
-**3. Configure soft delete handling:**
-
-```php
-// config/scout.php
-'soft_delete' => true,
-```
-
-**4. Set reasonable chunk size:**
+**3. Set reasonable chunk size:**
 
 ```php
 // config/scout.php
