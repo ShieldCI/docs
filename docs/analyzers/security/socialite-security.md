@@ -17,14 +17,14 @@ pro: true
 
 Validates Laravel Socialite OAuth configuration. Checks for:
 
-- Provider credentials use `env()` instead of hardcoded values
-- Redirect URLs use HTTPS for production security
+- Provider client IDs use `env()` instead of hardcoded values (hardcoded client secrets are reported by [Hardcoded Credentials](/analyzers/security/hardcoded-credentials))
+- OAuth provider redirect URLs use HTTPS for production security
 - Stateless mode usage is flagged for CSRF risk awareness
 - Callback handlers include proper error handling for denied authorizations
 
 ## Why It Matters
 
-- **Credential Exposure:** Hardcoded client secrets in config files end up in version control
+- **Credential Exposure:** Hardcoded client credentials in config files end up in version control
 - **Token Interception:** HTTP redirect URLs allow OAuth tokens to be intercepted during the callback
 - **CSRF Attacks:** Stateless mode disables the OAuth state parameter that prevents CSRF
 - **Poor UX:** Missing error handling causes crashes when users deny authorization
