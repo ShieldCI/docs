@@ -18,7 +18,7 @@ pro: true
 Validates that test files follow proper data management practices. Works with **PHPUnit**, **Pest PHP**, and **PHPUnit 10 attributes**. Checks for:
 
 - Hardcoded model creation instead of using factories (requires 2 or more hardcoded string field values)
-- Missing database cleanup traits (`RefreshDatabase`, `DatabaseMigrations`, `DatabaseTransactions`)
+- Missing database cleanup traits (`RefreshDatabase`, `LazilyRefreshDatabase`, `DatabaseMigrations`, `DatabaseTransactions`, `DatabaseTruncation`)
 - Raw SQL used in test files for data setup (`DB::insert()`, `DB::statement()`, `DB::unprepared()`, `DB::table()->insert()`)
 - Large factory sequences (count > 50) that may slow tests - both `->count(N)` and `Model::factory(N)` syntax
 - Seeder usage in tests via `$this->seed()` or `Artisan::call('db:seed')`
@@ -31,7 +31,7 @@ Validates that test files follow proper data management practices. Works with **
 | PHPUnit 10+ | `#[Test]` attribute |
 | Pest PHP | `it()`, `test()`, `describe()` functions |
 
-The analyzer also checks `tests/TestCase.php` and `tests/Pest.php` for globally applied database traits, so individual test files don't need to redeclare them.
+The analyzer also follows `tests/TestCase.php`, base classes declared under `tests/`, and `tests/Pest.php` (for the directories its `->in()` names) for database traits, so individual test files don't need to redeclare them.
 
 ## Why It Matters
 
