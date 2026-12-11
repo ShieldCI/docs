@@ -27,7 +27,7 @@ Validates Inertia.js shared data exposure and middleware configuration. Inertia 
 Flags known credential-related key names in the `share()` method return array of any class extending `Inertia\Middleware`, whatever its name or location: `password`, `secret`, `api_key`, `access_token`, `refresh_token`, `client_secret`, `private_key`, `bearer`, `authorization`, and similar. Session flash reads (values sourced from `$request->session()->get(...)`) are excluded — they are intentional one-time display values.
 
 #### Dangerous Values in `share()`
-Flags high-risk expressions regardless of key name: `config('app.key')` (also read through the `Config` facade), whole config arrays that hold a secret such as `config('app')` or `config('services.stripe')`, `env('APP_KEY')` and other sensitive env vars, `->bearerToken()`, `->password`, `->remember_token`, `->two_factor_secret`, `->recoveryCodes()`. Presence checks such as `$user->password !== null` or `filled(config('services.stripe.secret'))` are excluded — they evaluate to a boolean and expose no field value.
+Flags high-risk expressions regardless of key name: `config('app.key')` (also read through the `Config` facade), whole config arrays that hold a secret such as `config('app')` or `config('services.stripe')`, `env('APP_KEY')`, previous app keys, database connection URLs and other sensitive env vars, `->bearerToken()`, `->password`, `->remember_token`, `->two_factor_secret`, `->recoveryCodes()`. Presence checks such as `$user->password !== null` or `filled(config('services.stripe.secret'))` are excluded — they evaluate to a boolean and expose no field value.
 
 #### Unfiltered User Model
 Flags `$request->user()`, `auth()->user()`, or `Auth::user()` shared without field filtering, including inside a lazy closure or `Inertia::defer()`. The full Eloquent model serializes every column, including hashed password and `remember_token`. Filtered forms are safe: `->only([...])`, `->makeHidden([...])`, a wrapping API Resource, an `instanceof` check (which produces a boolean), or a User model (the one named in `providers.users.model` of `config/auth.php`) that hides `password` and `remember_token` through `$hidden` or `#[Hidden]`, or leaves them out of `$visible` or `#[Visible]`.
@@ -39,7 +39,7 @@ Flags explicit CSRF token sharing (`'csrf_token'`, `'_token'`, or `'token'` pair
 Flags `version()` methods that return a hardcoded version string or `config('app.version')`. A content hash is a safer alternative.
 
 #### Controller and Provider Shares
-Scans every PHP file in the analyzed paths, including route closures, Action classes and Livewire single-file components, for the same sensitive-key and dangerous-value patterns in `Inertia::share()`, `Inertia::render()`, the `inertia()` helper, and Inertia v2 APIs (`defer()`, `merge()`, `optional()`, `always()`).
+Scans every PHP file in the analyzed paths, including route closures, Action classes and Livewire single-file components, for the same sensitive-key and dangerous-value patterns in `Inertia::share()`, `Inertia::render()`, the `inertia()` helper, and Inertia v2 APIs (`defer()`, `merge()`, `optional()`, `always()`), including props added with `->with()` or passed in a variable.
 
 ## Why It Matters
 
