@@ -160,14 +160,14 @@ Contains all summary fields plus a `results` array with per-analyzer detail:
     "created_at": "2026-05-12T09:00:00+00:00",
     "results": [
       {
-        "analyzer_id": "xss-detection",
-        "analyzer_name": "XSS Detection",
+        "analyzer_id": "xss-vulnerabilities",
+        "analyzer_name": "XSS Vulnerabilities Analyzer",
         "category": "security",
         "status": "failed",
         "execution_time": 1.2,
         "issues": [
           {
-            "message": "Unescaped user input passed to {!! !!}",
+            "message": "Unescaped blade output with possible user input",
             "severity": "high",
             "location": { "file": "resources/views/user/profile.blade.php", "line": 42 },
             "recommendation": "Use {{ }} for automatic escaping or sanitize the value before output."
@@ -191,7 +191,7 @@ Contains all summary fields plus a `results` array with per-analyzer detail:
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `analyzer_id` | string | Analyzer identifier (e.g. `xss-detection`) |
+| `analyzer_id` | string | Analyzer identifier (e.g. `xss-vulnerabilities`) |
 | `analyzer_name` | string | Human-readable analyzer name |
 | `category` | string | Category (`security`, `performance`, `reliability`, etc.) |
 | `status` | string | `passed`, `failed`, `warning`, `skipped`, or `error` |

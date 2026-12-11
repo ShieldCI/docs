@@ -21,7 +21,7 @@ docs/
 │   ├── security/                  # 30+ security analyzers
 │   │   ├── overview.md
 │   │   ├── sql-injection.md
-│   │   ├── xss-detection.md
+│   │   ├── xss-vulnerabilities.md
 │   │   ├── csrf-protection.md
 │   │   ├── app-key-security.md    # APP_KEY validation
 │   │   └── ... (30+ files)
