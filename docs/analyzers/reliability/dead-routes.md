@@ -17,8 +17,8 @@ pro: true
 ## What This Checks
 
 - Validates that every registered route points to an existing controller class
-- Ensures referenced controller methods exist and are public
-- Detects routes with invalid HTTP verbs (outside GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS)
+- Ensures referenced controller methods exist and are public, or protected on a subclass of Laravel's base `Controller`
+- Detects routes whose HTTP methods can never match a request (registered lowercase through `addRoute()`, empty, or not a valid HTTP token)
 - Checks invokable controllers have a valid `__invoke` method
 - Validates route model binding types exist (type-hinted classes in method parameters)
 - Identifies routes with empty or invalid action configurations
@@ -69,7 +69,7 @@ Route::get('/reports', [ReportController::class, 'index']);
 #### 1: Fix non-public method references
 
 ```php
-// ❌ BAD - Method is private/protected
+// ❌ BAD - Method is private
 class OrderController extends Controller
 {
     private function show(Order $order)
