@@ -17,7 +17,7 @@ pro: true
 
 Detects Artisan commands that have a constructor but do not use the `#[AsCommand]` attribute. Checks for:
 
-- Commands extending `Illuminate\Console\Command` with a constructor defined
+- Commands extending `Illuminate\Console\Command`, directly or through a base class in `app/Console/Commands`, with a constructor defined
 - Constructor injection of class-typed dependencies (reported in the issue message)
 - Absence of the `#[AsCommand]` attribute, which would make the command lazy
 
