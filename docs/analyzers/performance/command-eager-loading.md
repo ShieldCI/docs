@@ -21,7 +21,7 @@ Detects Artisan commands that have a constructor but do not use the `#[AsCommand
 - Constructor injection of class-typed dependencies (reported in the issue message)
 - Absence of the `#[AsCommand]` attribute, which would make the command lazy
 
-Commands without a constructor are skipped because their instantiation cost is negligible. Commands decorated with `#[AsCommand]` are skipped as they are already lazy.
+Commands without a constructor are skipped because their instantiation cost is negligible. Commands decorated with `#[AsCommand]` are skipped as they are already lazy, as are commands declaring their own `protected static $defaultName` on Laravel 9 and 10, which register lazily through it.
 
 ## Why It Matters
 
