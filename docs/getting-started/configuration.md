@@ -459,11 +459,11 @@ Future runs with `--baseline` flag only report **new** issues introduced after b
 
 ### Ignoring Issues
 
-ShieldCI provides two mechanisms for handling issues: `ignore_errors` (completely removes issues from reports) and `dont_report` (shows issues but doesn't fail CI).
+ShieldCI provides two mechanisms for handling issues: `ignore_errors` (takes matching issues out of the result) and `dont_report` (shows issues but doesn't fail CI).
 
-#### Ignore Errors (Complete Suppression)
+#### Ignore Errors
 
-Issues matching `ignore_errors` rules are **completely removed** from the report and do not appear in console/JSON output.
+Issues matching `ignore_errors` rules leave the analyzer's issue list, so they no longer count toward its status or the exit code. They are still recorded: the console shows how many each analyzer had suppressed, and JSON output and the uploaded report keep each one, with its code snippet if it has one, under `suppressed_issues`.
 
 **Ignore exact file and exact message:**
 ```php
@@ -471,7 +471,7 @@ Issues matching `ignore_errors` rules are **completely removed** from the report
     'sql-injection' => [
         [
             'path' => 'app/Legacy/OldController.php',
-            'message' => 'Potential SQL injection vulnerability',
+            'message' => 'Potential SQL injection: DB::select() with string concatenation or user input',
         ],
     ],
 ],
@@ -502,7 +502,7 @@ Issues matching `ignore_errors` rules are **completely removed** from the report
 ```php
 'ignore_errors' => [
     'debug-mode' => [
-        ['message_pattern' => 'Ray debugging*'],
+        ['message_pattern' => 'Debug function ray()*'],
     ],
 ],
 ```
@@ -513,7 +513,7 @@ Issues matching `ignore_errors` rules are **completely removed** from the report
     'xss-vulnerabilities' => [
         ['path_pattern' => 'app/Legacy/*.php'],
         ['path_pattern' => 'app/Admin/Old*.php'],
-        ['message' => 'Known safe usage in template'],
+        ['message' => 'Unescaped blade output with possible user input'],
     ],
 ],
 ```
@@ -523,7 +523,7 @@ Issues matching `ignore_errors` rules are **completely removed** from the report
 - `path`: Exact match only (normalized for Windows/Unix compatibility)
 - `path_pattern`: Glob pattern using fnmatch (supports wildcards and globstars)
 - `message`: Exact match only (case-sensitive)
-- `message_pattern`: Laravel `Str::is()` wildcards (supports `*`, `?`, `[abc]`)
+- `message_pattern`: Laravel `Str::is()` pattern, where only `*` is a wildcard (`?` and `[` match themselves), matched against the issue's message and also its recommendation, so keep it specific: `'*production*'` also matches every issue whose recommendation mentions production
 - Both path AND message must match if both are specified
 - If only path criteria specified: matches ANY message in that path
 - If only message criteria specified: matches ANY path with that message
@@ -597,7 +597,7 @@ $result = DB::select("SELECT * FROM users WHERE id = $id");
 
 **Suppress multiple analyzers (comma-separated, no spaces):**
 ```php
-// @shieldci-ignore sql-injection,xss-detection
+// @shieldci-ignore sql-injection,xss-vulnerabilities
 echo DB::select("SELECT * FROM users WHERE name = '$name'");
 ```
 
