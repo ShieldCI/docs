@@ -20,10 +20,10 @@ Validates test files for quality issues that reduce their effectiveness. Support
 **PHPUnit:**
 - Test classes with no test methods
 - Empty test methods (no body)
-- Test methods with no assertions
+- Test methods with no assertions, unless marked `#[DoesNotPerformAssertions]` or `@doesNotPerformAssertions`
 - Test methods that only assert `assertTrue(true)` (placeholder tests)
 - Test methods exceeding 80 lines (configurable)
-- `test_` prefix, `@test` annotation, and `#[Test]` attribute (PHPUnit 10+)
+- Public methods with the `test_` prefix, `@test` annotation, or `#[Test]` attribute (PHPUnit 10+)
 
 **Pest PHP:**
 - Empty test closures
@@ -33,7 +33,7 @@ Validates test files for quality issues that reduce their effectiveness. Support
 - `describe()` block nesting supported
 
 **Recognized assertion styles (PHPUnit and Pest):**
-- Direct PHPUnit: `$this->assert*()`, `self::assert*()`, `static::assert*()`
+- Direct PHPUnit: `$this->assert*()`, `self::assert*()`, `static::assert*()`, `$this->addToAssertionCount()`
 - Global/bare assertions: `assertSame()`, `assertCount()`, and any custom `assert*()` function — Pest exposes PHPUnit's assertions as global functions
 - Pest expectations: `expect()->toBe()`, `expect()->toBeTrue()`, etc.
 - Pest exception expectations chained on `it()`/`test()`: `->throws()`, `->throwsIf()`, `->throwsUnless()`, `->throwsNoExceptions()`
