@@ -58,6 +58,13 @@ curl "https://shieldci.com/api/v1/projects?page=1" \
       "team_id": 3,
       "archived_at": null,
       "created_at": "2026-01-10T08:00:00+00:00",
+      "settings": {
+        "fail_on": "high",
+        "fail_threshold": 70,
+        "primary_tracker": "jira",
+        "ticket_target_project_key": "SEC",
+        "ticket_target_project_name": "Security Backlog"
+      },
       "latest_report": {
         "id": 42,
         "uuid": "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
@@ -102,7 +109,20 @@ curl "https://shieldci.com/api/v1/projects?page=1" \
 | `team_id` | integer | ID of the owning team |
 | `archived_at` | string\|null | ISO 8601 timestamp if archived |
 | `created_at` | string\|null | ISO 8601 creation timestamp |
+| `settings` | object | Quality gate and ticket tracker settings, always present (see below) |
 | `latest_report` | object\|null | Latest report summary; null if no reports yet |
+
+**`settings` fields** (always all five; a project nobody has configured returns the defaults):
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `fail_on` | string | Severity that fails the CI check: `never`, `critical`, `high`, `medium`, `low`. Defaults to `high` |
+| `fail_threshold` | integer\|null | Minimum score (0–100) required to pass; null if no minimum is set |
+| `primary_tracker` | string | Where issues are sent as tickets: `internal` (the default) or a ticket provider such as `jira` or `linear` |
+| `ticket_target_project_key` | string\|null | The provider's key for the target that receives tickets; null on the `internal` tracker |
+| `ticket_target_project_name` | string\|null | The target's display name, looked up from the provider; null on the `internal` tracker, or while the lookup has not succeeded (see [Ticket tracker](#ticket-tracker)) |
+
+The values are the ones that take effect. All roles that can view the project see them, including members and read-only users; only owners and admins can change them.
 
 **`latest_report` fields** (present when at least one report exists):
 
@@ -289,7 +309,7 @@ Only the settings you send are changed; any you leave out keep their current val
 | `settings.primary_tracker` | string\|null | Where issues are sent as tickets: `internal` (or `null`), or a connected ticket provider - `jira`, `linear`, `github_issues`, `asana`, `gitlab_issues`, `clickup`. `generic_webhook` passes validation but has no targets, so it cannot be set as the tracker |
 | `settings.ticket_target_project_key` | string\|null | The project, team, repository or list in the provider that receives the tickets (max 100 characters) |
 
-A member's request that includes any of these fields is refused with `403`, and nothing in it is saved, including the other fields. Validation runs first, so an invalid value returns `422` instead. Send `settings` as an object: `null` is rejected with `422`, while `{}` is accepted and changes nothing.
+A member's request that includes any of these fields is refused with `403`, and nothing in it is saved, including the other fields. That includes the `settings` object a GET returned, so a member updating other fields leaves `settings` out. An owner or admin can send that object back unchanged without changing how the project behaves: `ticket_target_project_name` in it is ignored, and the provider is contacted only to retry a target that has no display name. Validation runs first, so an invalid value returns `422` instead. Send `settings` as an object: `null` is rejected with `422`, while `{}` is accepted and changes nothing.
 
 ```bash
 curl -X PUT "https://shieldci.com/api/v1/projects/550e8400-e29b-41d4-a716-446655440000" \
@@ -330,7 +350,7 @@ To send tickets to a provider, set `primary_tracker` and `ticket_target_project_
 
 ### Response
 
-Returns the updated project in the same shape as [Get Project](#get-project). The response does not include `settings`.
+Returns the updated project in the same shape as [Get Project](#get-project), with `settings` showing the merged result, including the display name looked up for a changed target.
 
 ### Errors
 
