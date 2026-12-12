@@ -21,6 +21,7 @@ pro: true
 - Detects discouraged session functions: `session_start()`, `session_destroy()`, `session_id()`, `session_regenerate_id()`, `session_name()`, `session_unset()`, `session_write_close()`, `session_abort()`, `session_reset()` — note: `session_status()` is intentionally excluded as it is a read-only diagnostic
 - Detects discouraged header/response functions: `header()`, `header_remove()`, `http_response_code()`, `setcookie()`, `setrawcookie()` — note: `headers_sent()` and `headers_list()` are intentionally excluded as they are read-only diagnostics
 - Detects discouraged environment functions: `getenv()` (Medium severity), `putenv()` (High severity — mutates the process environment globally)
+- Checks the PHP that Blade templates run (`@php` blocks, `{{ }}` echoes and directive arguments) and superglobals named through a string, such as `${'_GET'}`
 - Suggests the correct Laravel alternative for each detected pattern
 - Context-aware exclusions: automatically skips middleware, kernel files, console commands, bootstrap files, and `routes/console.php`
 
