@@ -118,9 +118,9 @@ curl "https://shieldci.com/api/v1/projects?page=1" \
 |-------|------|-------------|
 | `fail_on` | string | Severity that fails the CI check: `never`, `critical`, `high`, `medium`, `low`. Defaults to `high` |
 | `fail_threshold` | integer\|null | Minimum score (0–100) required to pass; null if no minimum is set |
-| `primary_tracker` | string | Where issues are sent as tickets: `internal` (the default) or a ticket provider such as `jira` or `linear` |
-| `ticket_target_project_key` | string\|null | The provider's key for the target that receives tickets; null on the `internal` tracker |
-| `ticket_target_project_name` | string\|null | The target's display name, looked up from the provider; null on the `internal` tracker, or while the lookup has not succeeded (see [Ticket tracker](#ticket-tracker)) |
+| `primary_tracker` | string | Where issues are sent as tickets: `internal` (the default), a ticket provider such as `jira` or `linear`, or `generic_webhook` (an Outgoing Webhook) |
+| `ticket_target_project_key` | string\|null | The provider's key for the target that receives tickets; null on the `internal` and `generic_webhook` trackers |
+| `ticket_target_project_name` | string\|null | The target's display name, looked up from the provider; null on the `internal` and `generic_webhook` trackers, or while the lookup has not succeeded (see [Ticket tracker](#ticket-tracker)) |
 
 The values are the ones that take effect. All roles that can view the project see them, including members and read-only users; only owners and admins can change them.
 
@@ -306,8 +306,8 @@ Only the settings you send are changed; any you leave out keep their current val
 |-------|------|-------------|
 | `settings.fail_on` | string\|null | Severity threshold for CI failure: `never`, `critical`, `high`, `medium`, `low` |
 | `settings.fail_threshold` | integer\|null | Minimum score (0–100) required to pass |
-| `settings.primary_tracker` | string\|null | Where issues are sent as tickets: `internal` (or `null`), or a connected ticket provider - `jira`, `linear`, `github_issues`, `asana`, `gitlab_issues`, `clickup`. `generic_webhook` passes validation but has no targets, so it cannot be set as the tracker |
-| `settings.ticket_target_project_key` | string\|null | The project, team, repository or list in the provider that receives the tickets (max 100 characters) |
+| `settings.primary_tracker` | string\|null | Where issues are sent as tickets: `internal` (or `null`), or a connected ticket provider - `jira`, `linear`, `github_issues`, `asana`, `gitlab_issues`, `clickup`, `generic_webhook`. An Outgoing Webhook (`generic_webhook`) has no targets: every ticket goes to its URL, so it takes no target key |
+| `settings.ticket_target_project_key` | string\|null | The project, team, repository or list in the provider that receives the tickets (max 100 characters). Not used by `generic_webhook`: a key sent with it is ignored and stored as null |
 
 A member's request that includes any of these fields is refused with `403`, and nothing in it is saved, including the other fields. That includes the `settings` object a GET returned, so a member updating other fields leaves `settings` out. An owner or admin can send that object back unchanged without changing how the project behaves: `ticket_target_project_name` in it is ignored, and the provider is contacted only to retry a target that has no display name. Validation runs first, so an invalid value returns `422` instead. Send `settings` as an object: `null` is rejected with `422`, while `{}` is accepted and changes nothing.
 
@@ -341,8 +341,9 @@ To send tickets to a provider, set `primary_tracker` and `ticket_target_project_
 ```
 
 - The team needs a verified connection to the provider. Connect it in the dashboard first: for a personal team on the project's **Integrations** page, for a shared team on the team's page.
-- Changing `primary_tracker` to a provider requires `ticket_target_project_key` in the same request. Keys belong to one provider, so the previous key is never carried over.
-- Sending only `ticket_target_project_key` changes the target within the current provider.
+- Changing `primary_tracker` to a provider that has targets requires `ticket_target_project_key` in the same request. Keys belong to one provider, so the previous key is never carried over.
+- Changing `primary_tracker` to `generic_webhook` needs no key. The team still needs a verified Outgoing Webhook connection. A key sent with it is ignored and stored as null, and any previous target is removed.
+- Sending only `ticket_target_project_key` changes the target within the current provider. On a `generic_webhook` project the key is ignored and nothing changes.
 - ShieldCI looks the target up with the provider and stores the provider's form of the key along with the target's display name. The display name cannot be set through the API; a `ticket_target_project_name` you send is ignored.
 - If the lookup fails for any other reason than the provider reporting that the target does not exist (the provider cannot be reached, rejects the connection's credentials, rate-limits the request, or returns an error), the key is still saved as sent, without a display name. Sending the same key again later retries the lookup. That retry never fails the request: if the lookup fails again, or the target or the connection changes meanwhile, the stored target is left as it is and the rest of the request is still saved.
 - Setting `primary_tracker` to `internal` or `null` removes the target. A key sent while the tracker stays `internal` is ignored.
@@ -366,11 +367,11 @@ Returns the updated project in the same shape as [Get Project](#get-project), wi
 
 #### Ticket tracker errors
 
-These are returned as `422` validation errors on the field shown. `{Provider}` is the provider's name, such as `Jira` or `GitHub Issues`.
+These are returned as `422` validation errors on the field shown. `{Provider}` is the provider's name, such as `Jira`, `GitHub Issues` or `Outgoing Webhook`.
 
 | Field | Message | Cause |
 |-------|---------|-------|
-| `settings.ticket_target_project_key` | Please enter a target project or list for the selected tracker. | A provider tracker was set without a key, or the key was cleared |
+| `settings.ticket_target_project_key` | Please enter a target project or list for the selected tracker. | A provider tracker that has targets was set without a key, or its key was cleared. Never returned for `generic_webhook` |
 | `settings.ticket_target_project_key` | Could not find a {Provider} target with key '{key}'. Verify the value and try again. | The provider reported that it has no target with that key |
 | `settings.primary_tracker` | No verified {Provider} connection found for this team. | The team has not connected the provider, or the connection is not verified |
 | `settings.primary_tracker` | The {Provider} connection was replaced while you were saving. Reload the project and try again. | The provider was disconnected and connected again while the request was being saved |
