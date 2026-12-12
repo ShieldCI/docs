@@ -17,10 +17,9 @@ pro: true
 
 Validates Laravel Octane 2.x configuration for safe long-running server operation. Checks:
 
-- `config/octane.php` is present when `laravel/octane` is installed
 - `server` driver is one of the valid Octane 2.x drivers: `roadrunner`, `swoole`, `frankenphp`
-- `max_execution_time` is configured, non-zero, and within a sane bound
-- `garbage` (memory-leak guardrail, in MB) is configured, non-zero, and within a sane bound
+- `max_execution_time`, when set, is a positive number of seconds within a sane bound
+- `garbage` (memory threshold, in MB), when a `CollectGarbage` or `ReleaseFreedMemory` listener is wired, is non-zero and within a sane bound
 - Service-provider singletons that capture per-request services (`Application`, `Request`, `Auth\Guard`, `Session`, `Authenticatable`) and therefore leak stale state across Octane requests
 
 The analyzer reads `config/octane.php` via AST, so it is comment-safe and correctly resolves `env()`-wrapped values.
@@ -28,15 +27,15 @@ The analyzer reads `config/octane.php` via AST, so it is comment-safe and correc
 ## Why It Matters
 
 - **State leakage:** Singletons that capture per-request services (Request, Auth Guard, Session) persist across requests, leaking user data between sessions.
-- **Memory growth:** Without a `garbage` threshold, workers that leak memory are never recycled until the server OOMs.
-- **Runaway requests:** `max_execution_time = 0` (or missing) means a single slow request can block a worker forever.
+- **Memory growth:** With `garbage` at 0, a wired garbage listener never frees memory, so a leaking worker grows until the server OOMs.
+- **Runaway requests:** `max_execution_time = 0` (or `null`, `false` or a negative value) means a single slow request can block a worker forever.
 - **Wrong driver:** `openswoole` was dropped in Octane 2.x. A config that still references it will fail to boot.
 
 ## How to Fix
 
 ### Quick Fix (15 minutes)
 
-If `config/octane.php` is missing, publish it and configure the required limits:
+To change a limit, publish `config/octane.php`:
 
 ```bash
 php artisan vendor:publish --tag=octane-config
@@ -47,7 +46,7 @@ Then set sane values in `config/octane.php`:
 ```php
 'server'             => env('OCTANE_SERVER', 'roadrunner'),
 'max_execution_time' => 30,  // seconds; 0 disables (not recommended)
-'garbage'            => 50,  // MB; recycle worker once heap exceeds this
+'garbage'            => 50,  // MB; read by the CollectGarbage / ReleaseFreedMemory listeners
 ```
 
 ### Proper Fix (15 minutes)
