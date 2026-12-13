@@ -20,7 +20,7 @@ Validates Laravel Cashier Paddle integration security. Supports both Paddle Clas
 - Each Paddle webhook route verifies signatures via Paddle's `VerifyWebhookSignature` middleware or Cashier's own `WebhookController` (routes/web.php, routes/api.php, bootstrap/app.php)
 - A webhook route is defined when `Cashier::ignoreRoutes()` turns off the auto-registered one
 - Sandbox mode is not enabled in production
-- Vendor/seller ID and API key use `env()` rather than hardcoded values
+- Vendor/seller ID, API key and Classic vendor auth code use `env()` rather than hardcoded values, with no real key committed as the `env()` default
 - Price IDs are stored in config/env rather than hardcoded in application source (any PHP file in the analyzed paths outside `config/` and `database/`)
 - Webhook secret (`webhook_secret`) is configured and not hardcoded or empty
 - Server-side Paddle credentials (API key, webhook secret) are not present in Blade, JS, Vue, or TypeScript frontend files
