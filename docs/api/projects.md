@@ -281,7 +281,7 @@ Returns a `data` object with the same fields as the [List Projects](#list-projec
 
 Requires ability: **write** · Team role: **owner**, **admin** or **member** · Changing `settings`: **owner** or **admin**
 
-Updates a project's name, description, repository URL, Laravel version, or settings.
+Updates a project's name, description, repository URL, Laravel version, or settings. Only the fields you send are changed; any you leave out keep their current values, so you can send a single field. A field you send is validated as on create: `name` and `laravel_version` cannot be empty or `null`, while sending `description` or `repository_url` as `null` clears it. A request with none of these fields is accepted and changes nothing.
 
 ### Request
 
@@ -292,10 +292,10 @@ Updates a project's name, description, repository URL, Laravel version, or setti
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `name` | string | Yes | Project name (max 255 characters) |
-| `description` | string | No | Description (max 1,000 characters) |
-| `repository_url` | string | No | Repository URL (max 500 characters) |
-| `laravel_version` | string | Yes | Laravel major version - one of `9`, `10`, `11`, `12`, `13` |
+| `name` | string | No | Project name (max 255 characters) |
+| `description` | string\|null | No | Description (max 1,000 characters) |
+| `repository_url` | string\|null | No | Repository URL (max 500 characters) |
+| `laravel_version` | string | No | Laravel major version - one of `9`, `10`, `11`, `12`, `13` |
 | `settings` | object | No | Quality gate and ticket tracker settings (see below). Owner or admin only |
 
 #### `settings` Object
@@ -316,8 +316,6 @@ curl -X PUT "https://shieldci.com/api/v1/projects/550e8400-e29b-41d4-a716-446655
   -H "Authorization: Bearer shieldci_{token}" \
   -H "Content-Type: application/json" \
   -d '{
-    "name": "my-laravel-app",
-    "laravel_version": "12",
     "settings": {
       "fail_on": "high",
       "fail_threshold": 80
@@ -331,8 +329,6 @@ To send tickets to a provider, set `primary_tracker` and `ticket_target_project_
 
 ```json
 {
-  "name": "my-laravel-app",
-  "laravel_version": "12",
   "settings": {
     "primary_tracker": "jira",
     "ticket_target_project_key": "SEC"
@@ -363,7 +359,7 @@ Returns the updated project in the same shape as [Get Project](#get-project), wi
 | `403` | A member sent any of the `settings` fields (`message`: "Only team owners and admins can change project settings.") |
 | `403` | The project is archived, so it is read-only. A project archived while a `settings` change was being saved is refused too, with nothing saved (`message`: "This project was archived, so it was not updated.") |
 | `404` | Project not found, or deleted while a `settings` change was being saved |
-| `422` | Validation failed - `name` missing, `laravel_version` invalid, `repository_url` not a valid URL, `settings` not an object, or an invalid `settings` value |
+| `422` | Validation failed - `name` empty, `laravel_version` empty or invalid, `repository_url` not a valid URL, `settings` not an object, or an invalid `settings` value |
 | `422` | The ticket tracker could not be set - see [Ticket tracker errors](#ticket-tracker-errors) |
 
 #### Ticket tracker errors
