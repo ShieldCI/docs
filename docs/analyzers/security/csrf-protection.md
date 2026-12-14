@@ -18,6 +18,8 @@ Detects missing or weak Cross-Site Request Forgery (CSRF) protection in Laravel 
 
 Routes that run under the `api` middleware group carry no session, so they are not reported for missing `web`. That covers `routes/api.php`, files registered under `api`, and routes that a `Route::middleware('api')` group or chain reaches inside any other route file. A file that a route file loads inside an `api` group is skipped only when no plain load of it exists.
 
+A Blade form counts as protected when its token renders inside it, from the form itself or from a view it renders: a partial named in `@include`, `@includeIf` or `@includeFirst`, a `@component`, or an anonymous component tag. A token pushed to a `@stack` elsewhere or moved out by `<template x-teleport>` does not count. A form wrapper component whose form renders `{{ $slot }}` is judged where it is used: each `<x-form>...</x-form>` or `@component` block must pass the token in its slot, and a usage without one is reported at its own line.
+
 Route files passed to `group()` are read whether the argument is a literal path, such as `base_path('routes/admin.php')`, or a variable holding one or a list of them. A variable counts only when every write to it in that scope is a plain assignment: one set in a branch or loop, or in a scope that uses references, `require` or `extract()`, is not read.
 
 ## Why It Matters
