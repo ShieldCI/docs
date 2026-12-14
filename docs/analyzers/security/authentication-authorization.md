@@ -212,6 +212,10 @@ Route::middleware(['auth:sanctum'])->prefix('api')->group(function () {
 });
 ```
 
+::: tip
+A custom middleware counts as authentication when it authenticates the request, such as by reading `$request->bearerToken()` or throwing `AuthenticationException`.
+:::
+
 **2. Add Controller-Level Authentication**
 
 ```php
@@ -421,59 +425,7 @@ A route file registered under several prefixes (for example by `withRouting()` a
 
 ::: info Fully-Public Route Groups
 A route **group** is not flagged when *every* route nested inside it is public or protects itself — either whitelisted in `public_routes`, registered with guest middleware, declared with `withoutMiddleware('auth')`, or carrying its own `auth` middleware. A group is still flagged if it wraps even one route that needs protection.
-
-Guest middleware is the `guest` alias or the `RedirectIfAuthenticated` class, with or without a guard, a class an alias map registers as `guest`, or an app class extending `RedirectIfAuthenticated` that keeps its `handle()`. It counts on the route, its group or its action array, and in its controller's middleware when that covers the method the route runs. Guest middleware the route or a group excludes does not count.
 :::
-
-#### What Counts as Authentication
-
-A route is protected when Laravel runs authentication middleware for it. The analyzer reads it from the same places Laravel does:
-
-- The `auth`, `auth:<guard>` and `auth.basic` aliases, and the `Authenticate` and `AuthenticateWithBasicAuth` classes, with or without a guard. An app class extending `Authenticate` counts unless it overrides `handle()`, `authenticate()` or `unauthenticated()`, since an override may let guests through.
-- A middleware group that contains authentication or a `can:`, `role:` or `permission:` check, defined in `app/Http/Kernel.php`, with `$middleware->group()`, `appendToGroup()`, `prependToGroup()` or `web()`/`api()` (`append:` and `prepend:`) in `bootstrap/app.php`, or with the router's `middlewareGroup()`, `pushMiddlewareToGroup()` or `prependMiddlewareToGroup()` in a registered service provider's `boot()`. Removals in those places are applied, in the order Laravel runs them; a provider call inside an `if`, a loop or a closure is not credited, since it may not run.
-- The `middleware` key of a route's action array, which replaces any `->middleware()` on the same registrar, and its `excluded_middleware` key.
-- The controller's own middleware: a `HasMiddleware` controller's `middleware()` list, or each `$this->middleware(...)` call in its constructor, when it covers every method the route runs. Any of the authentication forms above counts there, as does a group name or another alias for one of them. An app class that takes `handle()`, `authenticate()` or `unauthenticated()` from a trait does not count.
-- A bare method name inside `Route::controller(OrderController::class)->group(...)`, which runs on that controller.
-- The middleware a route file is registered with, such as `Route::middleware('auth')->group(base_path('routes/members.php'))` in `withRouting(then: ...)`, a service provider, or at the top level of another route file that is itself loaded, when every registration of that file applies authentication (with any guard: `auth` on one and `auth:sanctum` on another both count). If any registration cannot be read, its routes are checked on their own middleware.
-- A `withoutMiddleware()` or `excluded_middleware` in a registered file that removes authentication (`auth`, `auth:<guard>` or the `Authenticate` class) on a route, on the registrar before it, on a resource or on a group callback applies only to those routes: the file's other routes keep the registration's middleware. Any other exclusion keeps the registration's middleware when every name it excludes is provably not a middleware group and does not remove authentication: a name with a parameter such as `throttle:api`, a class, or a bare alias such as `throttle` or `verified` that maps to a class. An exclusion of a group name or a name the analyzer cannot resolve checks the file's routes on their own middleware.
-- The middleware of a group whose callback requires a route file directly, such as `Route::middleware('auth')->group(function () { require __DIR__.'/members.php'; })`, also as `return require ...;` or `$routes = require ...;`, and on `$router->group(['middleware' => 'auth'], ...)` or `$router->middleware('auth')->group(...)` where `$router` is the router Laravel passes in. A require inside a macro, a stored closure, a function, an `if` or a loop is not credited, since it may run outside the group or not at all.
-- `can:` middleware, from `->can('manage')` or, on Laravel 11 and later, a `'can' => [['manage']]` group attribute or action key.
-- A resource's middleware per action, as Laravel builds it: `->middlewareFor()` and `->withoutMiddlewareFor()`, and the `middleware`, `excluded_middleware` and `middleware_for` keys of its options array. A resource is flagged when one of its write actions (`store`, `update`, `destroy`) runs without authentication; its read actions are checked as GET routes. A later `->middleware()` on a resource replaces the middleware set before it, including the registrar's, and only its first argument applies.
-
-`withoutMiddleware()` excludes only its first argument (a name or a list), as in Laravel, on groups and on routes alike. Excluding the `Authenticate` class removes a plain `auth` (and an `auth` alias pointing at a subclass of it), but keeps `auth:<guard>` and `auth.basic`, as Laravel's router does. A route that excludes `auth`, `Authenticate` or `AuthenticateWithBasicAuth` itself, with `withoutMiddleware()` or the `excluded_middleware` key of its action array, is read as deliberately public, even when its controller applies authentication. Excluding `auth` or `auth.basic` keeps an `auth:<guard>` (or `Authenticate::class.':<guard>'`) written directly on the route, in its controller's middleware or in its route file's registration, since Laravel's router excludes only the exact name.
-
-```php
-// None of these routes is flagged
-Route::middleware('members')->group(function () {   // 'members' => ['web', 'auth']
-    Route::post('/settings', [SettingsController::class, 'update']);
-});
-
-Route::post('/invoices', ['middleware' => 'auth', 'uses' => 'App\Http\Controllers\InvoiceController@store']);
-
-Route::controller(OrderController::class)->middleware('auth')->group(function () {
-    Route::post('/orders', 'store');
-});
-
-Route::resource('photos', PhotoController::class)
-    ->middlewareFor(['store', 'update', 'destroy'], 'auth');
-```
-
-#### Custom Auth Middleware Detection
-
-The analyzer automatically detects custom middleware classes used via `->middleware(YourMiddleware::class)`. It introspects the middleware source file for authentication signals:
-
-- `$request->bearerToken()` - bearer token extraction
-- `$request->getPassword()` - HTTP Basic Auth password extraction
-- `AuthenticationException` - Laravel's auth exception
-- `AuthenticatesRequests` - Laravel's auth interface
-- `Illuminate\Contracts\Auth\Factory` - Auth factory injection
-- `Auth $auth` - Auth factory injected via constructor type-hint
-
-```php
-// This route will NOT be flagged — ValidateApiToken uses bearerToken()
-Route::post('/reports', [ReportController::class, 'store'])
-    ->middleware(ValidateApiToken::class);
-```
 
 ## References
 
