@@ -159,8 +159,6 @@ ShieldCI performs all analysis locally:
 - ✅ Nothing is reported to the ShieldCI platform unless you turn it on
 - ✅ No network requests during analysis (except dependency checks)
 - ✅ Results stay local by default
-- ✅ GDPR compliant
-- ✅ SOC 2 compliant (Pro version)
 
 If you turn on reporting to the ShieldCI platform (`--report` or `SHIELDCI_SEND_TO_API=true`), each report includes findings, file paths, line numbers and short code snippets around each issue, with detected environment variable values redacted. Your full source tree is not uploaded. See the [privacy policy](https://shieldci.com/privacy).
 
@@ -178,7 +176,6 @@ If you turn on reporting to the ShieldCI platform (`--report` or `SHIELDCI_SEND_
 - **Team collaboration** — Multi-user dashboards
 - **Historical trends** — Track quality over time
 - **Priority support** — 48-hour response
-- **SOC 2 compliance** — Audit reports
 
 ## Laravel Version Support
 
