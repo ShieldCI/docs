@@ -435,7 +435,7 @@ Security analyzers focus on identifying and preventing security vulnerabilities 
 
 <AnalyzerCard
   title="GDPR Compliance"
-  description="Validates basic GDPR compliance patterns including data deletion, consent tracking, and encryption at rest"
+  description="Validates basic GDPR compliance patterns including data deletion, data export, and encryption at rest"
   severity="medium"
   link="/analyzers/security/gdpr-compliance"
   pro
