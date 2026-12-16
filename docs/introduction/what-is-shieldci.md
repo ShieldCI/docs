@@ -153,14 +153,16 @@ ShieldCI provides:
 
 ## Privacy & Security
 
-**Your Code Never Leaves Your Server**
+**Analysis Runs on Your Infrastructure**
 
 ShieldCI performs all analysis locally:
-- ✅ No code uploaded to external services
+- ✅ Nothing is reported to the ShieldCI platform unless you turn it on
 - ✅ No network requests during analysis (except dependency checks)
-- ✅ All data stored locally
+- ✅ Results stay local by default
 - ✅ GDPR compliant
 - ✅ SOC 2 compliant (Pro version)
+
+If you turn on reporting to the ShieldCI platform (`--report` or `SHIELDCI_SEND_TO_API=true`), each report includes findings, file paths, line numbers and short code snippets around each issue, with detected environment variable values redacted. Your full source tree is not uploaded. See the [privacy policy](https://shieldci.com/privacy).
 
 ## Package Structure
 

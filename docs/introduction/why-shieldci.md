@@ -100,13 +100,15 @@ For all 155 analyzers, see the [Pro installation guide](/getting-started/install
 
 ### Privacy-First Architecture
 
-**Your code never leaves your server:**
+**Analysis runs on your infrastructure:**
 
 - ✅ **100% local analysis** - All scanning happens on your infrastructure
-- ✅ **No data transmission** - Zero network requests during analysis (except dependency checks)
-- ✅ **No external services** - No cloud APIs, no SaaS dependencies
-- ✅ **GDPR compliant** - Your code stays on your servers
+- ✅ **Reporting is opt-in** - Zero network requests during analysis (except dependency checks), and no report is sent unless you turn it on
+- ✅ **No external services required** - The free package works without the ShieldCI platform
+- ✅ **GDPR compliant** - Your source tree stays on your servers
 - ✅ **SOC 2 ready** - Enterprise-grade security (Pro version)
+
+If you turn on reporting to the ShieldCI platform (`--report` or `SHIELDCI_SEND_TO_API=true`), each report includes findings, file paths, line numbers and short code snippets around each issue, with detected environment variable values redacted. Your full source tree is not uploaded. See the [privacy policy](https://shieldci.com/privacy).
 
 **Why This Matters:**
 - Meet compliance requirements (GDPR, SOC 2, HIPAA)
