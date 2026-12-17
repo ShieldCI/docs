@@ -157,10 +157,10 @@ ShieldCI provides:
 
 ShieldCI performs all analysis locally:
 - ✅ Nothing is reported to the ShieldCI platform unless you turn it on
-- ✅ No network requests during analysis (except dependency checks)
+- ✅ Network requests during analysis are limited to dependency checks and checks of your own app and its services
 - ✅ Results stay local by default
 
-If you turn on reporting to the ShieldCI platform (`--report` or `SHIELDCI_SEND_TO_API=true`), each report includes findings, file paths, line numbers and short code snippets around each issue, with detected environment variable values redacted. Your full source tree is not uploaded. See the [privacy policy](https://shieldci.com/privacy).
+If you turn on reporting to the ShieldCI platform (`--report` or `SHIELDCI_SEND_TO_API=true`), each report includes findings, file paths, line numbers, short code snippets around each issue, your app's name and URL, environment and version details, git and CI details, and your analysis settings. Your full source tree is not uploaded. Set `SHIELDCI_SHOW_CODE_SNIPPETS=false` to leave code snippets out. See the [privacy policy](https://shieldci.com/privacy).
 
 ## Package Structure
 
