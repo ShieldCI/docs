@@ -19,7 +19,8 @@ pro: true
 Validates that Blade templates follow basic accessibility standards. Checks for:
 
 - Images without `alt` attributes
-- Form inputs without associated labels or `aria` attributes
+- Form inputs, textareas and selects without associated labels or `aria` attributes
+- Image buttons (`<input type="image">`) without accessible text
 - Missing `lang` attribute on `<html>` tags
 - Empty or icon-only links without accessible text
 - Empty or icon-only buttons without accessible text
@@ -63,7 +64,7 @@ Add alt attributes to images:
 <label for="email">Email Address</label>
 <input type="email" id="email" name="email" placeholder="Email">
 
-<!-- Or wrap the input inside a label: -->
+<!-- Or wrap the input inside a label with no `for`, or one that matches its id: -->
 <label>Email Address <input type="email" name="email"></label>
 
 <!-- Or use aria-label for icon-only inputs: -->
@@ -75,7 +76,7 @@ Add alt attributes to images:
 ```
 
 > [!NOTE]
-> The following input types are automatically exempt from the label requirement: `hidden`, `submit`, `button`, `reset`, `image`.
+> The following input types are automatically exempt from the label requirement: `hidden`, `submit`, `button`, `reset`. An `image` input needs an `alt` attribute or a label.
 
 Dynamic label associations using Blade expressions are fully supported. The analyzer correctly resolves `for`/`id` pairs that include PHP arrow operators or `{{ }}` expressions:
 
