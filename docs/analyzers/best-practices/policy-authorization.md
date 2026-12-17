@@ -22,8 +22,8 @@ Validates that resource controllers use Laravel's Policy system for authorizatio
 - Policy classes that don't type-hint an Eloquent model (only flagged when at least one policy method has 2+ parameters; intentionally model-less policies are excluded)
 - Policy files where the class name doesn't match the expected policy name
 - `authorizeResource()` called with a model that doesn't match the controller name
-- Recognizes multiple authorization patterns: `Gate` facades, `middleware('can:...')`, `HasMiddleware` with `new Middleware('can:...')`, `#[Authorize]` and `#[Middleware('can:...')]` controller attributes, `$user->can()` and `$user->cannot()`, `Policy::class` references, and FormRequest `authorize()` methods
-- Recognizes route-level authorization: controllers where `->middleware()` is chained directly on the route definition, `->can()` is chained on a `post`, `put`, `patch` or `delete` route, or within a `Route::middleware()->group()` or `Route::can()->group()` closure in `routes/*.php`
+- Recognizes multiple authorization patterns: `Gate` facades, `middleware('can:...')`, `HasMiddleware` with `new Middleware('can:...')` and `#[Authorize]` or `#[Middleware('can:...')]` controller attributes (on the controller or a parent class), `$user->can()` and `$user->cannot()`, `Policy::class` references, and FormRequest `authorize()` methods
+- Recognizes route-level authorization: controllers where `middleware()` is chained before or after the route definition, `->can()` is chained on a `post`, `put`, `patch`, `delete`, `match` or `any` route, or within a `Route::middleware()->group()`, `Route::can()->group()` or `Route::group(['middleware' => ...])` group in `routes/*.php`
 
 > [!TIP]
 > A "model-less policy" is one whose methods only receive the `$user` parameter (e.g., `viewAny`, `create`). These are valid for user-scoped permissions and are not flagged by this analyzer.
