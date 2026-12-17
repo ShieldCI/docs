@@ -425,16 +425,12 @@ return [
 - ✅ Configuration files (read-only)
 - ✅ composer.json/composer.lock (dependency analysis)
 - ✅ package.json/package-lock.json (NPM dependencies)
+- ✅ `.env` files and configuration values, including secrets, to check that they are set safely
+- ✅ Your app's own URL, database, cache and other services, for checks that need a running app
+- ✅ Vulnerability databases, for dependency checks
 
-**What ShieldCI Never Accesses:**
-- ❌ Database credentials (reads config structure, not values)
-- ❌ API keys (pattern detection only, not values)
-- ❌ User data or business logic
-- ❌ Network requests (except CVE database for dependency checks)
+**What ShieldCI Doesn't Do:**
+- ❌ Upload your full source tree
+- ❌ Send a report to the ShieldCI platform unless you turn on reporting
 
-### Compliance
-
-- **GDPR:** No personal data collected or transmitted
-- **SOC 2:** Pro version includes audit reports
-- **HIPAA:** Can be used in HIPAA-compliant environments
-- **ISO 27001:** Compatible with security standards
+See [What is ShieldCI](/introduction/what-is-shieldci#privacy-security) for what a report contains.

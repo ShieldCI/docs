@@ -100,18 +100,17 @@ For all 155 analyzers, see the [Pro installation guide](/getting-started/install
 
 ### Privacy-First Architecture
 
-**Your code never leaves your server:**
+**Analysis runs on your infrastructure:**
 
 - ✅ **100% local analysis** - All scanning happens on your infrastructure
-- ✅ **No data transmission** - Zero network requests during analysis (except dependency checks)
-- ✅ **No external services** - No cloud APIs, no SaaS dependencies
-- ✅ **GDPR compliant** - Your code stays on your servers
-- ✅ **SOC 2 ready** - Enterprise-grade security (Pro version)
+- ✅ **Reporting is opt-in** - No report is sent unless you turn it on
+- ✅ **Limited network requests** - Only for dependency checks and checks of your own app and its services
+- ✅ **No external services required** - The free package works without the ShieldCI platform
+
+If you turn on reporting to the ShieldCI platform (`--report` or `SHIELDCI_SEND_TO_API=true`), each report includes findings, file paths, line numbers, short code snippets around each issue, your app's name and URL, environment and version details, git and CI details, and your analysis settings. Your full source tree is not uploaded. Set `SHIELDCI_SHOW_CODE_SNIPPETS=false` to leave code snippets out. See the [privacy policy](https://shieldci.com/privacy).
 
 **Why This Matters:**
-- Meet compliance requirements (GDPR, SOC 2, HIPAA)
 - No vendor lock-in or SaaS subscription risks
-- Analyze proprietary code without legal concerns
 - Works in air-gapped environments
 
 ### Actionable Insights
@@ -170,7 +169,7 @@ ShieldCI provides Laravel-specific depth that generic tools lack:
 | **False Positive Rate** | ✅ <5%                            | ⚠️ 30-50% |
 | **Laravel Best Practices** | ✅ 19 analyzers                   | ❌ None |
 | **Actionable Fixes** | ✅ Laravel-specific code examples | ⚠️ Generic advice |
-| **Privacy** | ✅ 100% local                     | ❌ Cloud-based (SaaS) |
+| **Privacy** | ✅ Local by default               | ❌ Cloud-based (SaaS) |
 | **Cost** | ✅ $0 (free tier)                 | ⚠️ $$$$ (per-seat) |
 
 ## Getting Started
@@ -198,6 +197,5 @@ Ready to improve your Laravel application's security, performance, and quality?
 - ✅ **Team dashboards** (multi-user)
 - ✅ **Historical trends** (track progress)
 - ✅ **Priority support** (48-hour response)
-- ✅ **SOC 2 compliance** (audit reports)
 
-**Perfect for:** Agencies, enterprise teams, compliance requirements
+**Perfect for:** Agencies, enterprise teams
