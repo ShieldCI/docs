@@ -17,7 +17,11 @@ tags: composer,autoloader,performance,optimization
 
 Validates that Composer's autoloader is optimized for production performance by checking for classmap optimization and authoritative classmap configuration.
 
-Every `composer dump-autoload` writes `vendor/composer/autoload_static.php` and `autoload_classmap.php`, so neither file's presence or size shows that optimization ran. What `-o` adds is your application's own classes: the analyzer reads the generated classmap and treats the autoloader as optimized when it contains a class under one of your `composer.json` `autoload` PSR-4 or PSR-0 prefixes (such as `App\`). Prefixes whose directories are excluded with `exclude-from-classmap` are not used. Authoritative mode is read from `setClassMapAuthoritative(true)` in `vendor/composer/autoload_real.php`.
+Every `composer dump-autoload` writes `autoload_static.php` and `autoload_classmap.php`, so neither file's presence or size shows that optimization ran. What `-o` adds is your application's own classes: those in your `composer.json` PSR-4 and PSR-0 directories whose name matches their path. The analyzer reads the generated classmap and treats the autoloader as optimized when it contains one of them.
+
+Classes covered by `exclude-from-classmap`, or already listed through a `classmap` rule, are left out of the comparison because `-o` makes no difference to them. When no other class is left, an optimized dump and a plain one are identical, and nothing is reported as unoptimized. Authoritative mode is read from `setClassMapAuthoritative(true)` in `autoload_real.php`.
+
+The generated files are read from the directory Composer installs into: `COMPOSER_VENDOR_DIR` when it is set, then `config.vendor-dir` in `composer.json`, then `vendor`.
 
 ## Why It Matters
 
