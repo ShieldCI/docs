@@ -160,7 +160,15 @@ ShieldCI performs all analysis locally:
 - ✅ Network requests during analysis are limited to dependency checks and checks of your own app and its services
 - ✅ Results stay local by default
 
-If you turn on reporting to the ShieldCI platform (for example, with `--report` or `SHIELDCI_SEND_TO_API=true`), each report includes findings, file paths, line numbers, code snippets around flagged lines, the issues you have suppressed, your app's name and URL, environment and version details, Git and CI details, and your analysis settings. If a run cannot complete (for example, because of invalid options or a crash), the reason and error message are sent in place of the report, with your app, environment, version, Git, and CI details. Your full source tree is not uploaded. Before sending, the package replaces recognized secret values, such as passwords, API keys, and tokens, with `***`. Set `SHIELDCI_SHOW_CODE_SNIPPETS=false` to leave code snippets out. Separately from reporting, dependency checks send the names and versions of the packages in your lock files to vulnerability databases and your package manager's registry, and Composer dry runs can contact your Composer repositories, which can receive your package names. ShieldCI's own package repository, used by ShieldCI Pro, is asked only about the ShieldCI Pro package. To stop this, add `vulnerable-dependencies`, `frontend-vulnerable-dependencies`, `stable-dependencies`, `up-to-date-dependencies`, and `dev-dependencies-production` to `disabled_analyzers` in `config/shieldci.php`. See the [privacy policy](https://shieldci.com/privacy).
+If you turn on reporting (`--report` or `SHIELDCI_SEND_TO_API=true`), each full run (not limited with `--analyzer` or `--category`) sends:
+
+- Findings, with file paths, line numbers, and code snippets
+- Suppressed issues
+- Your app's name, URL, and environment; version, Git, and CI details; and your analysis settings
+
+A run that cannot complete sends its error instead, with the same app details. Recognized secrets are replaced with `***` before sending, and `SHIELDCI_SHOW_CODE_SNIPPETS=false` leaves snippets out. Your full source tree is not uploaded.
+
+Dependency checks send package names and versions to vulnerability databases, your package registry, and your Composer repositories. To turn them off, add `vulnerable-dependencies`, `frontend-vulnerable-dependencies`, `stable-dependencies`, `up-to-date-dependencies`, and `dev-dependencies-production` to `disabled_analyzers`. See the [privacy policy](https://shieldci.com/privacy).
 
 ## Package Structure
 
