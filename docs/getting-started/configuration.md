@@ -832,7 +832,7 @@ Code snippets add minimal overhead (~10ms per analyzer). They only read the nece
 
 When an analyzer finds more issues than this limit, only the first N issues are displayed with a "... and X more issue(s)" message. The full list is always available in JSON output.
 
-**Note:** Code snippets are shown for the first `max_issues_per_check` issues only. This prevents overwhelming output while maintaining useful context.
+**Note:** This limit applies to console output only, so code snippets appear in the console for the displayed issues only. JSON output and reports sent to the ShieldCI platform include every issue, each with its code snippet where it has one (unless `show_code_snippets` is `false`).
 
 **Output Size Estimates:**
 
