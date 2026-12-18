@@ -18,7 +18,7 @@ pro: true
 Scans application code for common inefficient database query patterns and cross-references `database/migrations/` to determine which columns are actually indexed before flagging. Checks for:
 
 - `SELECT *` queries fetching all columns when only a subset is needed
-- Eloquent query calls inside `foreach`, `for`, and `while` loops — including a query delegated one level into a helper method (`$this->buildRow(...)`) called from the loop body (N+1 problem)
+- Eloquent query calls inside `foreach`, `for`, and `while` loops — including a query run through a builder variable in a `foreach` (`$q = Comment::where(...)`, then `$q->get()`) and a query delegated one level into a helper method (`$this->buildRow(...)`) called from the loop body (N+1 problem)
 - `DB::` static calls inside loops creating one round-trip per iteration
 - `->count() > 0` / `->count() >= 1` existence checks on a live query that scan every matching row
 - `WHERE`, `ORDER BY`, and `GROUP BY` on columns that no index on the query's table can serve
