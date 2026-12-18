@@ -304,25 +304,28 @@ ShieldCI creates detailed, actionable reports:
 **Issue Structure:**
 ```php
 [
-    'id' => 'login-throttling-001',
-    'analyzer' => 'LoginThrottlingAnalyzer',
     'message' => 'Login route "/login" lacks rate limiting protection',
-    'severity' => 'high',
-    'category' => 'security',
     'location' => [
         'file' => 'routes/web.php',
         'line' => 42,
     ],
-    'code_snippet' => "Route::post('/login', [LoginController::class, 'login']);",
-    'recommendation' => 'Add ->middleware("throttle:5,1") to prevent brute force attacks',
-    'time_to_fix' => 5,  // minutes
-    'references' => [
-        'https://laravel.com/docs/routing#rate-limiting',
-        'https://owasp.org/www-community/controls/Blocking_Brute_Force_Attacks',
-    ],
+    'severity' => 'high',
+    'recommendation' => 'Apply rate limiting middleware to this route to cap authentication attempts and prevent brute force attacks.',
     'metadata' => [
         'route' => '/login',
+        'route_type' => 'web',
         'issue_type' => 'missing_route_throttle',
+    ],
+    'code_snippet' => [
+        'file' => 'routes/web.php',
+        'target_line' => 42,
+        'lines' => [
+            // the flagged line and the lines around it, keyed by line number
+            // ...
+            42 => "Route::post('/login', [LoginController::class, 'login']);",
+            // ...
+        ],
+        'context_lines' => 8,
     ],
 ]
 ```
@@ -421,13 +424,13 @@ return [
 ### Data Handling
 
 **What ShieldCI Accesses:**
-- ✅ PHP source code (AST parsing only)
+- ✅ PHP source code
 - ✅ Configuration files (read-only)
 - ✅ composer.json/composer.lock (dependency analysis)
-- ✅ package.json/package-lock.json (NPM dependencies)
+- ✅ package.json and its lock file (package-lock.json, yarn.lock, or pnpm-lock.yaml)
 - ✅ `.env` files and configuration values, including secrets, to check that they are set safely
 - ✅ Your app's own URL, database, cache and other services, for checks that need a running app
-- ✅ Vulnerability databases, for dependency checks
+- ✅ Vulnerability databases, your Composer repositories, and your package manager's registry, for dependency checks
 
 **What ShieldCI Doesn't Do:**
 - ❌ Upload your full source tree
