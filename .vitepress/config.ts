@@ -511,7 +511,6 @@ export default defineConfig({
 
         // Footer
         footer: {
-            message: 'Questions about features, plans or setup? Ask <a href="https://chatgpt.com/b/shieldci" target="_blank" rel="noopener noreferrer">our AI assistant on ChatGPT</a>.',
             copyright: `Copyright © ${new Date().getFullYear()} ShieldCI`
         },
 

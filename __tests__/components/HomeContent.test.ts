@@ -42,6 +42,16 @@ describe('HomeContent', () => {
     expect(cta.text()).toBe('Get Started')
   })
 
+  it('links to the AI assistant on ChatGPT below the CTA buttons', () => {
+    const wrapper = mount(HomeContent)
+
+    const link = wrapper.find('a[href="https://chatgpt.com/b/shieldci"]')
+    expect(link.exists()).toBe(true)
+    expect(link.text()).toBe('our AI assistant on ChatGPT')
+    expect(link.attributes('target')).toBe('_blank')
+    expect(link.attributes('rel')).toBe('noopener noreferrer')
+  })
+
   it('shows analyzer counts on category cards', () => {
     const wrapper = mount(HomeContent)
 

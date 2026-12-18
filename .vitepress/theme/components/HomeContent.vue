@@ -210,6 +210,15 @@ const steps = [
           Learn More
         </a>
       </div>
+      <p class="mt-4! mb-0! text-sm! text-gray-600! dark:text-gray-400!">
+        Questions first? Ask
+        <a
+          href="https://chatgpt.com/b/shieldci"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-medium text-violet-600! dark:text-violet-400! hover:underline"
+        >our AI assistant on ChatGPT</a>.
+      </p>
     </div>
   </section>
   </div>
