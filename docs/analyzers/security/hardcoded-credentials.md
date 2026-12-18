@@ -17,7 +17,7 @@ pro: true
 
 Detects hardcoded credentials in source code across two detection strategies:
 
-**By variable/property/array key name** - flags literal string values assigned to credential-named identifiers (`password`, `passwd`, `pwd`, `api_key`, `apiKey`, `access_token`, `secret`, `private_key`, `encryption_key`, `jwt_secret`, `webhook_secret`, `client_secret`, `secret_key`, `oauth_token`, `aws_key`, `aws_secret`, and camelCase/snake_case variants).
+**By variable/property/array key name** - flags literal string values assigned to credential-named identifiers (`password`, `passwd`, `pwd`, `api_key`, `apiKey`, `access_token`, `secret`, `private_key`, `encryption_key`, `jwt_secret`, `webhook_secret`, `client_secret`, `secret_key`, `oauth_token`, `aws_key`, `aws_secret`, and camelCase/snake_case variants). A name that ends in one of these after a service or host prefix (`DB_PASSWORD`, `$stripeSecret`, `smtp_password`, `S3_SECRET_ACCESS_KEY`) is flagged when its value looks like a secret.
 
 **By value format** - flags strings whose content matches known credential patterns regardless of variable name:
 - AWS Access Key IDs (`AKIA` + 16 uppercase alphanumerics)
@@ -29,7 +29,7 @@ Detects hardcoded credentials in source code across two detection strategies:
 - ADO.NET connection strings with inline `Password=` values
 - In `config/` files, also GitHub OAuth, app and refresh tokens (`gho_`, `ghs_`, `ghu_`, `ghr_`) and Stripe secret and restricted keys (`sk_`, `rk_`)
 
-Both strategies scan class properties, variable and array-element assignments, array literals, class and global constants (`const`, `define()`), parameter defaults, named arguments, and every PHP file under `config/`.
+Both strategies scan class properties, variable and array-element assignments, array literals, class and global constants (`const`, `define()`), parameter defaults, named arguments, and every PHP file under `config/`, where a credential value built by concatenating or interpolating strings is checked too.
 
 ## Why It Matters
 
