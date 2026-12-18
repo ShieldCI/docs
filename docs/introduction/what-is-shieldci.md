@@ -227,7 +227,8 @@ Ready to improve your Laravel application's security and quality?
 
 ## Community & Support
 
-- **GitHub** - [github.com/shieldci/laravel](https://github.com/shieldci/laravel)
+- **GitHub** - [github.com/shieldci](https://github.com/shieldci)
+- **Contact** - [shieldci.com/contact](https://shieldci.com/contact)
 - **AI assistant** - Ask [our AI assistant on ChatGPT](https://chatgpt.com/b/shieldci) about features, plans and setup
 
 ## Comparison
