@@ -17,18 +17,19 @@ pro: true
 
 Detects hardcoded credentials in source code across two detection strategies:
 
-**By variable/property/array key name** - flags literal string values assigned to credential-named identifiers (`password`, `passwd`, `pwd`, `api_key`, `apiKey`, `access_token`, `secret`, `private_key`, `encryption_key`, `jwt_secret`, `webhook_secret`, `client_secret`, `oauth_token`, `aws_key`, `aws_secret`, and camelCase/snake_case variants).
+**By variable/property/array key name** - flags literal string values assigned to credential-named identifiers (`password`, `passwd`, `pwd`, `api_key`, `apiKey`, `access_token`, `secret`, `private_key`, `encryption_key`, `jwt_secret`, `webhook_secret`, `client_secret`, `secret_key`, `oauth_token`, `aws_key`, `aws_secret`, and camelCase/snake_case variants).
 
 **By value format** - flags strings whose content matches known credential patterns regardless of variable name:
 - AWS Access Key IDs (`AKIA` + 16 uppercase alphanumerics)
-- PEM private keys (`-----BEGIN PRIVATE KEY-----`)
+- PEM and OpenSSH private keys (`-----BEGIN PRIVATE KEY-----`, `-----BEGIN OPENSSH PRIVATE KEY-----`)
 - Bearer and Basic auth header values
 - GitHub tokens (`ghp_`, `github_pat_`) and GitLab tokens (`glpat-`)
 - Slack webhook URLs (`hooks.slack.com/services/…`)
 - Database URLs with embedded credentials (`mysql://user:pass@host/db`)
 - ADO.NET connection strings with inline `Password=` values
+- In `config/` files, also GitHub OAuth, app and refresh tokens (`gho_`, `ghs_`, `ghu_`, `ghr_`) and Stripe secret and restricted keys (`sk_`, `rk_`)
 
-Both strategies scan class properties, variable assignments, array literals, class constants, and `config/*.php` files.
+Both strategies scan class properties, variable and array-element assignments, array literals, class and global constants (`const`, `define()`), parameter defaults, named arguments, and every PHP file under `config/`.
 
 ## Why It Matters
 
@@ -55,7 +56,7 @@ class PaymentService
     private string $apiKey = 'sk_live_4eC39HqLyjWDarjtT1zdp7dc';
 
     // VULNERABLE: Password hardcoded in source code
-    private string $dbPassword = 'super_secret_password_123';
+    private string $password = 'super_secret_password_123';
 
     public function charge(float $amount): void
     {
