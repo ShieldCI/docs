@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig, type HeadConfig } from 'vitepress'
 import { loadEnv } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
@@ -205,8 +206,9 @@ export default defineConfig({
     // Theme configuration
     themeConfig: {
         logo: {
-            light: '/logo.svg',
-            dark: '/logo-dark.svg',
+            // Matches --vp-nav-logo-height, so the browser reserves the space before the SVG loads
+            light: { src: '/logo.svg', width: 140, height: 40 },
+            dark: { src: '/logo-dark.svg', width: 140, height: 40 },
             alt: 'ShieldCI',
         },
         siteTitle: false,
@@ -493,6 +495,9 @@ export default defineConfig({
                 appId: algoliaAppId,
                 apiKey: algoliaApiKey,
                 indexName: algoliaIndexName,
+                // The label must contain the button's visible text, including the "K" shortcut key.
+                // The trailing space keeps that text "Search K"; without it, it runs together as "SearchK".
+                translations: { button: { buttonText: 'Search ', buttonAriaLabel: 'Search K' } },
                 ...(algoliaAskAiId && { askAi: algoliaAskAiId }),
             }
         },
@@ -537,6 +542,16 @@ export default defineConfig({
     },
 
     vite: {
+        resolve: {
+            alias: [
+                // Adds the missing <main> landmark to the home layout. Matches only VitePress's own
+                // relative import, so HomeLayout.vue can still import the original component.
+                {
+                    find: /^\.\/VPHome\.vue$/,
+                    replacement: fileURLToPath(new URL('./theme/components/HomeLayout.vue', import.meta.url)),
+                },
+            ],
+        },
         plugins: [
             tailwindcss(),
             llmstxt({ignoreFiles: ['index.md', 'README.md']})

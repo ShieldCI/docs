@@ -207,7 +207,7 @@ const steps = [
           href="/introduction/what-is-shieldci"
           class="no-underline! inline-flex items-center px-5 py-2.5 rounded-lg border border-gray-300 dark:border-neutral-600 bg-white dark:bg-neutral-800 hover:bg-gray-50 dark:hover:bg-neutral-700 text-gray-700! dark:text-gray-300! text-sm font-medium transition-colors"
         >
-          Learn More
+          What is ShieldCI?
         </a>
       </div>
       <p class="mt-4! mb-0! text-sm! text-gray-600! dark:text-gray-400!">
