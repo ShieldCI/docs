@@ -22,7 +22,7 @@ Validates that Laravel Horizon is correctly configured and healthy. Checks for:
 - A provisioning plan exists for the environment Horizon uses (`horizon.env`, else `APP_ENV`), including wildcard keys such as `'*'`
 - No environment's plan stops Horizon from starting: a plan that is not an array, or a supervisor with `minProcesses` below 1, fails startup in every environment
 - Each supervisor has valid queue, memory, worker count, timeout, balance, connection, and retry settings
-- `autoScalingStrategy` is `"time"` or `"size"` when set (Horizon v5+)
+- `autoScalingStrategy` is `"time"` or `"size"` when set (Horizon v5+), or `"log"` from Horizon v5.50
 - `horizon.memory_limit` is adequate — at least 32 MB (Horizon v2+)
 - Horizon master process is running (production and staging only)
 - Pending job count is below the configured threshold (production and staging only)
@@ -74,7 +74,7 @@ return [
             'connection' => 'redis',
             'queue' => ['default', 'high', 'low'],
             'balance' => 'auto',
-            'autoScalingStrategy' => 'time', // v5+: "time" or "size"
+            'autoScalingStrategy' => 'time', // v5+: "time" or "size"; "log" from v5.50
             'minProcesses' => 1,
             'maxProcesses' => 10,
             'memory' => 128,
