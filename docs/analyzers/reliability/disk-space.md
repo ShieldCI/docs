@@ -18,7 +18,7 @@ pro: true
 - Monitors disk usage against configurable warning (70%) and critical (90%) thresholds — a percentage warning is only raised when absolute free space is also below the headroom (default 10 GB), so a spacious volume never warns purely on percentage
 - Checks multiple paths: root filesystem (`/`), application directory, storage directory, and logs directory
 - Skips the host-managed root filesystem (`/`) on Laravel Cloud and inside containers, where its usage reflects the platform base image rather than anything the application owns (tenant-owned application, storage, and logs paths are still checked)
-- Detects high inode usage (many small files problem) on Unix/Linux systems with a default 80% threshold
+- Detects high inode usage (many small files problem) on Unix/Linux systems with a default 80% threshold, and reports a filesystem with no free inodes left as critical
 - Enforces a minimum free space requirement (default 500 MB)
 - Avoids redundant checks when multiple paths share the same filesystem (uses device ID deduplication)
 - Supports custom paths via configuration
