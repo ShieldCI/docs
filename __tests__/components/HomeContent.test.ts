@@ -42,6 +42,15 @@ describe('HomeContent', () => {
     expect(cta.text()).toBe('Get Started')
   })
 
+  it('uses descriptive text for the secondary CTA link', () => {
+    const wrapper = mount(HomeContent)
+
+    const link = wrapper.find('a[href="/introduction/what-is-shieldci"]')
+    expect(link.exists()).toBe(true)
+    expect(link.text()).toBe('What is ShieldCI?')
+    expect(wrapper.text()).not.toContain('Learn More')
+  })
+
   it('links to the AI assistant on ChatGPT below the CTA buttons', () => {
     const wrapper = mount(HomeContent)
 
