@@ -22,8 +22,8 @@ This analyzer validates session timeout, cookie security, and lifetime configura
 - **Remember me tokens** - Checks `config/auth.php` for custom remember token lifetime keys exceeding 30 days
 - **Cookie secure flag** - Flags `secure => false`; High severity. Cookie sent over unencrypted HTTP in production
 - **Cookie HttpOnly flag** - Flags `http_only => false`; Medium severity. JavaScript can read the session cookie (XSS risk)
-- **Cookie SameSite attribute** - Flags `same_site => 'none'` without `secure => true` (browser-rejected); High severity. Flags `same_site => 'none'` alone (cross-origin exposure); Medium severity
-- **Session driver** - Flags `driver => 'cookie'` (client-side session storage); Medium severity
+- **Cookie SameSite attribute** - Flags `same_site => 'none'`, directly or as the `env()` default, without `secure => true` (browser-rejected); High severity. From Laravel 11.21.0 an unset `secure` counts as on, since Laravel marks the cookie Secure on HTTPS. Flags `same_site => 'none'` alone (cross-origin exposure); Medium severity
+- **Session driver** - Flags `driver => 'cookie'`, directly or as the `env()` default (client-side session storage); Medium severity
 
 **Recommended limits:**
 
