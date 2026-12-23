@@ -28,7 +28,7 @@ Public documentation for ShieldCI platform and packages using VitePress. Live at
 ├── __tests__/
 │   ├── components/            # One test per theme component
 │   ├── composables/
-│   ├── content/               # frontmatter, sidebar-sync, pro-tier-sync, seo-title, context7, context7-ask
+│   ├── content/               # frontmatter, sidebar-sync, pro-tier-sync, seo-title, context7, context7-ask, llms-title
 │   ├── theme/
 │   └── setup-dom.ts           # jsdom mocks (IntersectionObserver, matchMedia)
 ├── docs/                      # srcDir — all site content lives here
