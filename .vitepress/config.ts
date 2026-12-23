@@ -16,8 +16,12 @@ const algoliaApiKey = env.ALGOLIA_API_KEY || ''
 const algoliaIndexName = env.ALGOLIA_INDEX_NAME || 'shieldci_docs'
 const algoliaAskAiId = env.ALGOLIA_ASK_AI_ID || ''
 
+// Plain-text site name. The homepage hero name carries HTML (Shield<span class="accent">CI</span>),
+// which vitepress-plugin-llms would otherwise copy into the llms.txt title.
+const siteTitle = 'ShieldCI'
+
 export default defineConfig({
-    title: 'ShieldCI',
+    title: siteTitle,
     description: 'Automated code analysis for Laravel applications — comprehensive analyzers covering security, performance, reliability, best practices, and code quality.',
 
     // Source directory
@@ -567,7 +571,7 @@ export default defineConfig({
         },
         plugins: [
             tailwindcss(),
-            llmstxt({ignoreFiles: ['index.md', 'README.md'], customLLMsTxtTemplate: llmsTxtTemplate})
+            llmstxt({title: siteTitle, ignoreFiles: ['index.md', 'README.md'], customLLMsTxtTemplate: llmsTxtTemplate})
         ],
     },
 })
