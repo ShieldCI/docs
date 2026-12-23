@@ -22,6 +22,8 @@ Detects inconsistent mixing of Query Builder (`DB::table()`) and Eloquent ORM (`
 - **Method chaining patterns**: Tracking variable assignments like `$query = User::where()` then `$query->get()`
 - **Significant mixing**: Classes using Eloquent for some tables and Query Builder for others (configurable threshold, default: 3+ QB tables)
 
+Seeders, factories and migrations are not checked: they run once against the tables they set up, never inside a request, and the query builder is the recommended form in a migration.
+
 ## Why It Matters
 
 Mixing Query Builder and Eloquent for the same table **bypasses Eloquent global scopes**, which are critical for:
