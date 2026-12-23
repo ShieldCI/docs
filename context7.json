@@ -1,0 +1,8 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "ShieldCI",
+  "description": "ShieldCI documentation: 155 security, performance, reliability, code-quality and best-practice analyzers for Laravel applications, with installation, configuration, CI/CD integration, baselines and the platform API.",
+  "folders": ["docs"],
+  "excludeFolders": ["docs/public"],
+  "excludeFiles": ["contributing.md", "README.md"]
+}
