@@ -27,7 +27,7 @@ Public documentation for ShieldCI platform and packages using VitePress. Live at
 ├── __tests__/
 │   ├── components/            # One test per theme component
 │   ├── composables/
-│   ├── content/               # frontmatter, sidebar-sync, pro-tier-sync, seo-title
+│   ├── content/               # frontmatter, sidebar-sync, pro-tier-sync, seo-title, context7
 │   ├── theme/
 │   └── setup-dom.ts           # jsdom mocks (IntersectionObserver, matchMedia)
 ├── docs/                      # srcDir — all site content lives here
@@ -43,6 +43,7 @@ Public documentation for ShieldCI platform and packages using VitePress. Live at
 │   ├── api/                   # Platform API reference
 │   ├── contributing.md
 │   └── public/                # Static assets + Cloudflare _redirects
+├── context7.json              # Context7 indexing scope (docs/, minus docs/public, contributing.md and README.md)
 └── vitest.config.ts
 ```
 
@@ -127,6 +128,10 @@ Run `npm test` before committing. CI (`.github/workflows/ci.yml`) runs the same 
 - **Build command**: `npm run build`
 - **Build output directory**: `.vitepress/dist`
 - **Redirects**: `docs/public/_redirects` (Cloudflare `_redirects` format, copied to dist on build)
+
+## Context7
+- The docs are claimed on [Context7](https://context7.com) as `/shieldci/docs` through the Context7 GitHub App, so `context7.json` carries no `url`/`public_key`. It sets the title and description and limits indexing to `docs/`, except that Context7 always includes repo-root `README` files when `folders` is set; the bare `README.md` in `excludeFiles` is meant to drop both READMEs, but Context7 doesn't document whether it overrides that rule, so check the library's indexed sources after a refresh. Keep the library's Settings tab in step with it, since Context7 doesn't document which one wins. `excludeFiles` takes bare file names, not paths. A custom `excludeFiles` or `excludeFolders` list replaces Context7's defaults for that field, so the defaults (such as the `archive`/`old`/`deprecated`/`legacy`/`benchmarks`/`i18n` folders and `CHANGELOG.md`/`LICENSE.md`/`NEWS.md`; full list in [Default Exclusions](https://context7.com/docs/library-owners.md#default-exclusions)) no longer apply: add any such folder under `docs/` to `excludeFolders` yourself. `__tests__/content/context7.test.ts` validates it.
+- Publishing a GitHub release also triggers `.github/workflows/context7.yml`, which asks Context7 to re-index (`CONTEXT7_API_KEY` secret). It can be run manually via `workflow_dispatch`. It deliberately doesn't run on push: content commits carry `[skip ci]`, which GitHub honours for push-triggered workflows.
 
 ## External References
 - **VitePress Docs**: https://vitepress.dev/guide/what-is-vitepress
