@@ -4,6 +4,7 @@ import { loadEnv } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 import llmstxt from 'vitepress-plugin-llms'
 import { analyzerSeoTitle } from './seo'
+import { addContext7AskToBuild, injectHiddenNote, llmsTxtTemplate, verificationMeta } from './context7'
 
 // Load env vars from .env files (local dev) merged with process.env (CloudFlare Pages)
 const env = loadEnv('production', process.cwd(), '')
@@ -53,6 +54,8 @@ export default defineConfig({
         ['meta', { name: 'author', content: 'ShieldCI' }],
         ['meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }],
         ['meta', { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' }],
+        // Context7 Ask site verification (see .vitepress/context7.ts)
+        verificationMeta,
         // Enables the scroll-reveal hidden state only when JS runs (see theme/style/index.css)
         ['script', {}, `document.documentElement.classList.add('js-reveal')`],
         // Google Analytics (conditional — disabled when GA_MEASUREMENT_ID is unset)
@@ -61,6 +64,16 @@ export default defineConfig({
             ['script', {}, `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaMeasurementId}');`],
         ] as HeadConfig[] : []),
     ],
+
+    // Context7 Ask: hidden search note at the top of <body>, outside the Vue app
+    transformHtml(code) {
+        return injectHiddenNote(code, siteUrl)
+    },
+
+    // Context7 Ask: Search section in llms-full.txt and the per-page .md files, plus the Link header
+    buildEnd(siteConfig) {
+        addContext7AskToBuild(siteConfig.outDir, siteUrl)
+    },
 
     // Search-facing <title> for analyzer pages; the frontmatter title stays as the H1 and breadcrumb
     transformPageData(pageData) {
@@ -554,7 +567,7 @@ export default defineConfig({
         },
         plugins: [
             tailwindcss(),
-            llmstxt({ignoreFiles: ['index.md', 'README.md']})
+            llmstxt({ignoreFiles: ['index.md', 'README.md'], customLLMsTxtTemplate: llmsTxtTemplate})
         ],
     },
 })

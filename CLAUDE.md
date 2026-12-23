@@ -17,6 +17,7 @@ Public documentation for ShieldCI platform and packages using VitePress. Live at
 ├── .vitepress/
 │   ├── config.ts              # Site config: nav, sidebar, search, head/SEO hooks
 │   ├── seo.ts                 # analyzerSeoTitle(): search-facing <title> for analyzer pages
+│   ├── context7.ts            # Context7 Ask: endpoint constant + everything built from it
 │   └── theme/
 │       ├── index.ts           # Extends default theme, registers components
 │       ├── components/        # AnalyzerCard, Breadcrumbs, CodeComparison, HomeContent,
@@ -27,7 +28,7 @@ Public documentation for ShieldCI platform and packages using VitePress. Live at
 ├── __tests__/
 │   ├── components/            # One test per theme component
 │   ├── composables/
-│   ├── content/               # frontmatter, sidebar-sync, pro-tier-sync, seo-title, context7
+│   ├── content/               # frontmatter, sidebar-sync, pro-tier-sync, seo-title, context7, context7-ask
 │   ├── theme/
 │   └── setup-dom.ts           # jsdom mocks (IntersectionObserver, matchMedia)
 ├── docs/                      # srcDir — all site content lives here
@@ -119,7 +120,7 @@ npm run preview        # preview the production build
 ## Testing
 ```bash
 npm test               # Vitest: content validation, sidebar sync, components, composables
-npm run test:coverage  # Coverage for .vitepress/theme/** and .vitepress/seo.ts — thresholds: 100%
+npm run test:coverage  # Coverage for .vitepress/theme/**, .vitepress/seo.ts and .vitepress/context7.ts — thresholds: 100%
 ```
 Run `npm test` before committing. CI (`.github/workflows/ci.yml`) runs the same suite and uploads coverage to Codecov.
 
@@ -132,6 +133,11 @@ Run `npm test` before committing. CI (`.github/workflows/ci.yml`) runs the same 
 ## Context7
 - The docs are claimed on [Context7](https://context7.com) as `/shieldci/docs` through the Context7 GitHub App, so `context7.json` carries no `url`/`public_key`. It sets the title and description and limits indexing to `docs/`, except that Context7 always includes repo-root `README` files when `folders` is set; the bare `README.md` in `excludeFiles` is meant to drop both READMEs, but Context7 doesn't document whether it overrides that rule, so check the library's indexed sources after a refresh. Keep the library's Settings tab in step with it, since Context7 doesn't document which one wins. `excludeFiles` takes bare file names, not paths. A custom `excludeFiles` or `excludeFolders` list replaces Context7's defaults for that field, so the defaults (such as the `archive`/`old`/`deprecated`/`legacy`/`benchmarks`/`i18n` folders and `CHANGELOG.md`/`LICENSE.md`/`NEWS.md`; full list in [Default Exclusions](https://context7.com/docs/library-owners.md#default-exclusions)) no longer apply: add any such folder under `docs/` to `excludeFolders` yourself. `__tests__/content/context7.test.ts` validates it.
 - Publishing a GitHub release also triggers `.github/workflows/context7.yml`, which asks Context7 to re-index (`CONTEXT7_API_KEY` secret). It can be run manually via `workflow_dispatch`. It deliberately doesn't run on push: content commits carry `[skip ci]`, which GitHub honours for push-triggered workflows.
+- **Context7 Ask** (site search endpoint for AI agents): `CONTEXT7_ASK_ENDPOINT` in `.vitepress/context7.ts` is the one place the endpoint and site key live; every output is built from it. Nothing is visible to people:
+  - the `context7-site-verification` meta tag (`head` in `config.ts`)
+  - a `visually-hidden`, `aria-hidden` note right after `<body>`, added by `transformHtml` outside the Vue app so hydration never touches it
+  - a Search section in `llms.txt` (through the plugin's `customLLMsTxtTemplate`), and in `llms-full.txt` and every per-page `.md` file (written in `buildEnd`, since the plugin has no template for those)
+  - a `Link: <endpoint>; rel="search"` header, from a generated `_headers` file. The build fails if `docs/public/_headers` is ever added, so the two can be merged by hand rather than one overwriting the other.
 
 ## External References
 - **VitePress Docs**: https://vitepress.dev/guide/what-is-vitepress
