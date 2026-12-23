@@ -19,7 +19,7 @@ Validates Laravel Pennant feature flag configuration, driver settings, and usage
 
 - Unpublished or unreadable `config/pennant.php` - driver configuration cannot be verified
 - Use of the `array` driver, set explicitly or as the `env()` fallback - feature flag state is not persisted between requests
-- Stale feature flag references - flags checked via `Feature::active()`, `inactive()`, `when()`, `unless()`, `value()`, and bulk methods (`allAreActive()`, `someAreActive()`, `allAreInactive()`, `someAreInactive()`) that have no corresponding definition
+- Stale feature flag references - flags checked via `Feature::active()`, `inactive()`, `when()`, `unless()`, `value()`, and bulk methods (`allAreActive()`, `someAreActive()`, `allAreInactive()`, `someAreInactive()`), also through `Feature::store()`, a model's `features()` and Blade `@feature`/`@featureany`, that have no corresponding definition
 - Feature definitions (closures or arrow functions) without a type hint on the scope parameter (including PHP 8 union types such as `User|null`)
 - Feature definitions with empty closures or bare `return;` statements - no default value when the store is unavailable
 - Class-based features in `app/Features/` (with a `resolve()` method) are recognised as definitions, including those using the `#[Name('...')]` attribute
