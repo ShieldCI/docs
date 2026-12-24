@@ -68,6 +68,54 @@ Documentation improvements are always welcome:
 - Test code examples before submitting
 - Follow existing formatting conventions
 
+### Documentation Setup
+
+The docs site lives in its own repository, [shieldci/docs](https://github.com/shieldci/docs), and is built with VitePress. To edit and preview pages locally:
+
+1. **Fork the repository** - [shieldci/docs](https://github.com/shieldci/docs)
+2. **Create a branch** - `git checkout -b docs/your-topic`
+3. **Install dependencies** - `npm install`
+4. **Start the dev server** - `npm run dev` and open http://localhost:5173
+5. **Submit a PR** - Include a clear description of the pages you changed
+
+### Requirements
+
+- Node.js 20+
+- npm
+- Git
+
+### Installation
+
+```bash
+# Clone your fork
+git clone https://github.com/YOUR_USERNAME/docs.git shieldci-docs
+cd shieldci-docs
+
+# Install dependencies
+npm install
+
+# Start the dev server at http://localhost:5173
+npm run dev
+```
+
+All content lives under `docs/`, and page paths and internal links are relative to that folder. The sidebar is maintained by hand in `.vitepress/config.ts`: every analyzer page needs a sidebar entry and vice versa.
+
+### Previewing and Checking
+
+```bash
+# Preview the production build
+npm run build
+npm run preview
+
+# Run the docs checks (frontmatter, sidebar sync, components, composables)
+npm test
+
+# Same suite with coverage
+npm run test:coverage
+```
+
+CI runs `npm run test:coverage` and `npm run build` on every pull request, so run both before submitting.
+
 ### Contribute Code
 
 Ready to contribute code? Here's how:
@@ -78,7 +126,7 @@ Ready to contribute code? Here's how:
 4. **Follow coding standards** - Run `composer format` before committing
 5. **Submit a PR** - Include a clear description of changes
 
-## Development Setup
+## Package Development Setup
 
 ### Requirements
 
