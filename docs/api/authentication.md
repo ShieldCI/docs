@@ -101,24 +101,26 @@ HTTP/1.1 403 Forbidden
 
 {
   "error": "Subscription Required",
+  "code": "subscription_required",
   "message": "An active subscription is required to access the API."
 }
 ```
 
 ## Error Reference
 
-| Status | Error | Message | Cause |
-|--------|-------|---------|-------|
-| `401` | `Unauthenticated` | `Authentication required.` | No token provided, token is invalid, or token has been revoked |
-| `403` | `Forbidden` | `This token does not have the required '{ability}' ability.` | Token exists but lacks the ability required by the endpoint |
-| `403` | `Email Not Verified` | `Verify your email address to use the API.` | Authenticated user has not verified their email address |
-| `403` | `Subscription Required` | `An active subscription is required to access the API.` | Authenticated user has no active subscription |
+| Status | Error | Code | Message | Cause |
+|--------|-------|------|---------|-------|
+| `401` | `Unauthenticated` | `unauthenticated` | `Unauthenticated.` | No token provided, token is invalid, or token has been revoked |
+| `403` | `Forbidden` | `insufficient_ability` | `This token does not have the required '{ability}' ability.` | Token exists but lacks the ability required by the endpoint |
+| `403` | `Email Not Verified` | `email_not_verified` | `Verify your email address to use the API.` | Authenticated user has not verified their email address |
+| `403` | `Subscription Required` | `subscription_required` | `An active subscription is required to access the API.` | Authenticated user has no active subscription |
 
-All error responses use a consistent JSON envelope:
+All error responses use a consistent JSON envelope. Branch on `code`, which is stable; see [Error Codes](/api/errors#error-codes):
 
 ```json
 {
   "error": "...",
+  "code": "...",
   "message": "..."
 }
 ```

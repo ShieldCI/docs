@@ -12,26 +12,65 @@ The ShieldCI API uses conventional HTTP response codes and a consistent JSON err
 
 ## Error Format
 
-All non-2xx responses return a JSON body with at least two fields:
+All non-2xx responses return a JSON body with at least three fields:
 
 ```json
 {
   "error": "ErrorType",
+  "code": "machine_readable_code",
   "message": "A human-readable description of what went wrong."
 }
 ```
 
-Validation errors (HTTP `422`) add an `errors` object with per-field messages. The `message` field reflects the first validation failure:
+| Field | Description |
+|-------|-------------|
+| `error` | A short human-readable label for the kind of error, such as `Forbidden` or `Not Found`. |
+| `code` | A stable, machine-readable identifier in `snake_case`. Branch on this field: it tells apart errors that share an HTTP status (several different refusals return `403`). See [Error Codes](#error-codes). |
+| `message` | A human-readable description. Its wording may change; don't match on it. |
+
+Validation errors (HTTP `422`) add an `errors` object with per-field messages. The `message` field is the first validation failure, followed by a count of any others (for example `(and 2 more errors)`):
 
 ```json
 {
   "error": "Validation Failed",
+  "code": "validation_failed",
   "message": "A project name is required.",
   "errors": {
     "name": ["A project name is required."]
   }
 }
 ```
+
+## Error Codes
+
+Codes are stable: a code is never renamed or removed, though new codes may be added. Treat an unknown code by its HTTP status.
+
+| Code | Status | Meaning |
+|------|--------|---------|
+| `unauthenticated` | `401` | No token, an invalid token, or a revoked token |
+| `email_not_verified` | `403` | The account behind the token has not verified its email address |
+| `subscription_required` | `403` | The account has no active subscription |
+| `insufficient_ability` | `403` | The token lacks the ability the endpoint requires |
+| `forbidden` | `403` | You may not perform this action on this resource: you are not a member of its team, your team role does not allow it, the project is [archived](/api/projects#archive-project), or (when creating a project) the team's plan does not cover it |
+| `project_limit_reached` | `403` | Creating a project would exceed the team's [project limit](/api/projects#project-limit-reached) |
+| `unarchive_limit_reached` | `403` | Unarchiving the project would exceed the team's project limit |
+| `project_archived` | `403` | The project was archived while the update was being saved, so nothing was changed |
+| `settings_permission_required` | `403` | Changing project settings needs the team owner or admin role |
+| `password_required` | `403` | The account has no password, so it can't be deleted through the API |
+| `token_limit_reached` | `403` | You already have the maximum number of personal access tokens |
+| `cannot_change_owner_role` | `403` | The team owner's role can't be changed; transfer ownership first |
+| `cannot_change_own_role` | `403` | You can't change your own role |
+| `cannot_remove_owner` | `403` | The team owner can't be removed |
+| `cannot_remove_self` | `403` | You can't remove yourself through the member endpoint |
+| `not_found` | `404` | The resource does not exist, or is another user's token or notification |
+| `member_not_found` | `404` | The user is not a member of the team |
+| `method_not_allowed` | `405` | The endpoint does not support this HTTP method |
+| `export_in_progress` | `409` | A data export is already being prepared |
+| `validation_failed` | `422` | One or more fields failed validation; see `errors` |
+| `rate_limited` | `429` | You exceeded your plan's rate limit |
+| `server_error` | `500` | An unexpected server-side failure |
+
+Other statuses use a code named after the status, such as `bad_request` (`400`), `conflict` (`409`), `payload_too_large` (`413`), `unsupported_media_type` (`415`) or `service_unavailable` (`503`), and `http_error` for any status without one.
 
 ## HTTP Status Codes
 
@@ -56,7 +95,8 @@ Validation errors (HTTP `422`) add an `errors` object with per-field messages. T
 ```json
 {
   "error": "Unauthenticated",
-  "message": "Authentication required."
+  "code": "unauthenticated",
+  "message": "Unauthenticated."
 }
 ```
 
@@ -67,6 +107,7 @@ Returned when no token is present, the token is malformed, or the token has been
 ```json
 {
   "error": "Forbidden",
+  "code": "insufficient_ability",
   "message": "This token does not have the required '{ability}' ability."
 }
 ```
@@ -78,6 +119,7 @@ The token is valid but lacks the ability required by the endpoint. [Create a new
 ```json
 {
   "error": "Subscription Required",
+  "code": "subscription_required",
   "message": "An active subscription is required to access the API."
 }
 ```
@@ -89,6 +131,7 @@ The authenticated user has no active ShieldCI subscription. REST API access is a
 ```json
 {
   "error": "Email Not Verified",
+  "code": "email_not_verified",
   "message": "Verify your email address to use the API."
 }
 ```
@@ -100,17 +143,19 @@ The account behind the token has not verified its email address yet.
 ```json
 {
   "error": "Forbidden",
+  "code": "forbidden",
   "message": "This action is unauthorized."
 }
 ```
 
-The user cannot perform this action on this resource: they are not a member of the team the resource belongs to, their team role does not allow it, the project is [archived](/api/projects#archive-project) and so read-only, or (when creating a project) the team has no subscription coverage. Refusals at the team's [project limit](/api/projects#project-limit-reached) use the same `Forbidden` error but replace the message with how to make room. A member changing project settings, and a project archived while its [settings were being saved](/api/projects#update-project), also get their own message.
+The user cannot perform this action on this resource: they are not a member of the team the resource belongs to, their team role does not allow it, the project is [archived](/api/projects#archive-project) and so read-only, or (when creating a project) the team has no subscription coverage. Other refusals use the same `Forbidden` error with a code and message of their own: the team's [project limit](/api/projects#project-limit-reached) (`project_limit_reached`, `unarchive_limit_reached`), a member changing project settings (`settings_permission_required`), and a project archived while its [settings were being saved](/api/projects#update-project) (`project_archived`). See [Error Codes](#error-codes) for the full list.
 
 ### 404 - Not Found
 
 ```json
 {
   "error": "Not Found",
+  "code": "not_found",
   "message": "The requested resource was not found."
 }
 ```
@@ -122,7 +167,8 @@ The resource does not exist or has been deleted. Another user's API token or not
 ```json
 {
   "error": "Validation Failed",
-  "message": "The name field is required.",
+  "code": "validation_failed",
+  "message": "A project name is required.",
   "errors": {
     "name": ["A project name is required."]
   }
@@ -136,12 +182,25 @@ One or more request fields failed validation. Inspect the `errors` object: each 
 ```json
 {
   "error": "Too Many Requests",
-  "message": "Rate limit exceeded. Please wait before making more requests.",
+  "code": "rate_limited",
+  "message": "Too Many Attempts.",
   "retry_after": 60
 }
 ```
 
 You have exceeded your plan's rate limit. The `Retry-After` response header contains the number of seconds to wait; the `retry_after` field in the JSON body mirrors this value for clients that cannot easily inspect headers. See [Rate Limits](/api/rate-limits) for per-plan allowances.
+
+### 500 - Server Error
+
+```json
+{
+  "error": "Server Error",
+  "code": "server_error",
+  "message": "Server Error"
+}
+```
+
+An unexpected failure on our side. The response carries no detail about the cause. Retry later; if it persists, contact support.
 
 ## Related
 

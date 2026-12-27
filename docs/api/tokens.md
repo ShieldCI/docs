@@ -144,6 +144,7 @@ HTTP `201 Created`
 ```json
 {
   "error": "Forbidden",
+  "code": "token_limit_reached",
   "message": "You can have a maximum of 10 API tokens."
 }
 ```

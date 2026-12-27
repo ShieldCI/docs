@@ -228,6 +228,7 @@ When the team already has as many active projects as its owner's plan allows, th
 ```json
 {
   "error": "Forbidden",
+  "code": "project_limit_reached",
   "message": "Your plan's project limit has been reached. Archive or delete a project, or upgrade your plan, to create a new one."
 }
 ```
@@ -555,6 +556,7 @@ Returns the project in the same shape as [Get Project](#get-project), with `arch
 ```json
 {
   "error": "Forbidden",
+  "code": "unarchive_limit_reached",
   "message": "Your plan's project limit has been reached. Archive or delete another project, or upgrade your plan, to unarchive this one."
 }
 ```
