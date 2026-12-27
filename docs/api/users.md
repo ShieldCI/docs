@@ -139,6 +139,7 @@ curl -X DELETE https://shieldci.com/api/v1/user \
 
 | Status | Condition |
 |--------|-----------|
+| `403` | The account has no password because it signed up with a sign-in provider. Set a password in your profile first (`message`: "You must set a password before deleting your account.") |
 | `422` | Password is missing or incorrect |
 
 ---
