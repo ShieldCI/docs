@@ -89,6 +89,7 @@ Maximum of **10 tokens per user**.
 | Header | Value | Required |
 |--------|-------|----------|
 | `Authorization` | `Bearer shieldci_{token}` | Yes |
+| `Idempotency-Key` | A unique key for this operation - see [Idempotent Requests](/api/#idempotent-requests) | No |
 | `Content-Type` | `application/json` | Yes |
 
 | Field | Type | Required | Description |
@@ -135,9 +136,12 @@ HTTP `201 Created`
 
 | Status | Condition |
 |--------|-----------|
+| `400` | The `Idempotency-Key` header is malformed |
 | `403` | Token limit reached - maximum 10 tokens per user |
+| `409` | A request with the same `Idempotency-Key` is still running - retry after `Retry-After` seconds |
 | `422` | Validation failed (`name` missing, `abilities` empty or invalid, `expires_at` in the past) |
 | `422` | The token making the request expires, and `expires_at` is missing or later than that token's expiry. A token cannot create one that outlives it |
+| `422` | The `Idempotency-Key` was already used for a different request |
 
 **403 response when limit is reached:**
 

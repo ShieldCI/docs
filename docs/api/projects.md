@@ -175,6 +175,7 @@ The number of active projects a team can have is set by the **team owner's** pla
 | Header | Value | Required |
 |--------|-------|----------|
 | `Authorization` | `Bearer shieldci_{token}` | Yes |
+| `Idempotency-Key` | A unique key for this operation - see [Idempotent Requests](/api/#idempotent-requests) | No |
 | `Content-Type` | `application/json` | Yes |
 
 | Field | Type | Required | Description |
@@ -221,11 +222,14 @@ HTTP `201 Created`
 
 | Status | Condition |
 |--------|-----------|
+| `400` | The `Idempotency-Key` header is malformed |
 | `401` | Missing or invalid token |
 | `403` | Token lacks `write` ability, no active subscription, or not allowed to create projects in the team (not a member, read-only role, no team, or the team's plan does not cover it) |
 | `403` | The team is at its owner's plan project limit - see [Project limit reached](#project-limit-reached) |
 | `404` | The team `team_id` names does not exist |
+| `409` | A request with the same `Idempotency-Key` is still running - retry after `Retry-After` seconds |
 | `422` | Validation failed - `name` missing, `laravel_version` invalid, `repository_url` not a valid URL, or `team_id` not a positive integer. A malformed `team_id` is reported on its own, before the other fields are checked. |
+| `422` | The `Idempotency-Key` was already used for a different request |
 
 #### Project limit reached
 
@@ -270,6 +274,8 @@ curl "https://shieldci.com/api/v1/projects/550e8400-e29b-41d4-a716-446655440000"
 
 ### Response
 
+The response carries an `ETag` header. Send it back in `If-Match` on the next update to make the update only if nothing changed meanwhile - see [Conditional Updates](/api/#conditional-updates).
+
 Returns a `data` object with the same fields as the [List Projects](#list-projects) response.
 
 ### Errors
@@ -295,6 +301,7 @@ Updates a project's name, description, repository URL, Laravel version, or setti
 | Header | Value | Required |
 |--------|-------|----------|
 | `Authorization` | `Bearer shieldci_{token}` | Yes |
+| `If-Match` | The `ETag` from your last read - see [Conditional Updates](/api/#conditional-updates) | No |
 | `Content-Type` | `application/json` | Yes |
 
 | Field | Type | Required | Description |
@@ -355,6 +362,8 @@ To send tickets to a provider, set `primary_tracker` and `ticket_target_project_
 
 ### Response
 
+The response carries the resource's new `ETag` header.
+
 Returns the updated project in the same shape as [Get Project](#get-project), with `settings` showing the merged result, including the display name looked up for a changed target.
 
 ### Errors
@@ -366,6 +375,7 @@ Returns the updated project in the same shape as [Get Project](#get-project), wi
 | `403` | A member sent any of the `settings` fields (`message`: "Only team owners and admins can change project settings.") |
 | `403` | The project is archived, so it is read-only. A project archived while a `settings` change was being saved is refused too, with nothing saved (`message`: "This project was archived, so it was not updated.") |
 | `404` | Project not found, or deleted while a `settings` change was being saved |
+| `412` | `If-Match` does not match the current `ETag`; nothing was saved |
 | `422` | Validation failed - `name` empty, `laravel_version` empty or invalid, `repository_url` not a valid URL, `settings` not an object, or an invalid `settings` value |
 | `422` | The ticket tracker could not be set - see [Ticket tracker errors](#ticket-tracker-errors) |
 
@@ -440,6 +450,7 @@ Generates a new API token for the project and immediately invalidates the previo
 | Header | Value | Required |
 |--------|-------|----------|
 | `Authorization` | `Bearer shieldci_{token}` | Yes |
+| `Idempotency-Key` | A unique key for this operation - see [Idempotent Requests](/api/#idempotent-requests) | No |
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
@@ -467,10 +478,13 @@ The new `api_token` is shown **only once** and replaces the previous token immed
 
 | Status | Condition |
 |--------|-----------|
+| `400` | The `Idempotency-Key` header is malformed |
 | `401` | Missing or invalid token |
 | `403` | Token lacks `admin` ability, no active subscription, or the user is not an owner, admin or member of the project's team |
 | `403` | The project is archived, so it is read-only |
 | `404` | Project not found |
+| `409` | A request with the same `Idempotency-Key` is still running - retry after `Retry-After` seconds |
+| `422` | The `Idempotency-Key` was already used for a different request |
 
 ---
 
@@ -495,6 +509,7 @@ Archiving a project that is already archived returns it unchanged, so retrying t
 | Header | Value | Required |
 |--------|-------|----------|
 | `Authorization` | `Bearer shieldci_{token}` | Yes |
+| `Idempotency-Key` | A unique key for this operation - see [Idempotent Requests](/api/#idempotent-requests) | No |
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
@@ -513,9 +528,12 @@ Returns the project in the same shape as [Get Project](#get-project), with `arch
 
 | Status | Condition |
 |--------|-----------|
+| `400` | The `Idempotency-Key` header is malformed |
 | `401` | Missing or invalid token |
 | `403` | Token lacks `write` ability, no active subscription, or the user is not an owner or admin of the project's team |
 | `404` | Project not found |
+| `409` | A request with the same `Idempotency-Key` is still running - retry after `Retry-After` seconds |
+| `422` | The `Idempotency-Key` was already used for a different request |
 
 ---
 
@@ -534,6 +552,7 @@ Unarchiving a project that is not archived returns it unchanged.
 | Header | Value | Required |
 |--------|-------|----------|
 | `Authorization` | `Bearer shieldci_{token}` | Yes |
+| `Idempotency-Key` | A unique key for this operation - see [Idempotent Requests](/api/#idempotent-requests) | No |
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
@@ -552,10 +571,13 @@ Returns the project in the same shape as [Get Project](#get-project), with `arch
 
 | Status | Condition |
 |--------|-----------|
+| `400` | The `Idempotency-Key` header is malformed |
 | `401` | Missing or invalid token |
 | `403` | Token lacks `write` ability, no active subscription, or the user is not an owner or admin of the project's team |
 | `403` | The team is at its owner's plan project limit - see [Unarchive limit reached](#unarchive-limit-reached) |
 | `404` | Project not found |
+| `409` | A request with the same `Idempotency-Key` is still running - retry after `Retry-After` seconds |
+| `422` | The `Idempotency-Key` was already used for a different request |
 
 #### Unarchive limit reached
 

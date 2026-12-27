@@ -125,6 +125,49 @@ Report responses no longer include the integer `id` that earlier releases return
 
 ---
 
+## Idempotent Requests
+
+Every `POST` endpoint accepts an optional `Idempotency-Key` header, so a request you retry after a timeout or a dropped connection is not carried out twice. For example, retrying `POST /api/v1/projects` with the same key does not create a second project.
+
+```bash
+curl -X POST https://shieldci.com/api/v1/projects \
+  -H "Authorization: Bearer shieldci_{token}" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: 3f1c9a52-7d4e-4b8a-9e21-6c0f5d2a8b17" \
+  -d '{"name": "my-laravel-app", "laravel_version": "12"}'
+```
+
+- Use a new, unique key for each distinct operation; a UUID works well. The key must be 1 to 255 visible ASCII characters.
+- The first successful (`2xx`) response is stored for **24 hours**. Repeating the request with the same key within that time returns the stored status and body, without running the request again, and adds the header `Idempotent-Replayed: true`. This includes one-time values such as a new project's `api_token`.
+- A repeat must be the same request: the same method, path, query string and body, byte for byte. Resend exactly the bytes you sent the first time; the same JSON serialized with a different key order or whitespace counts as a different request. Sending the key with a different request is refused with `422`.
+- Keys belong to your account: they are shared by all your tokens, and never collide with another account's keys.
+- An error response is not stored, so after an error you can fix the request and retry it with the same key.
+- While the first request with a key is still running, a repeat is refused with `409` and a `Retry-After` header. Retry after that many seconds.
+
+Without the header, every request runs as before.
+
+## Conditional Updates
+
+`GET` and `PUT` responses for a [project](/api/projects#get-project), a [team](/api/teams#get-team) and your [profile](/api/users#get-profile) carry an `ETag` header. Send it back in `If-Match` on the next `PUT` to make the update only if nobody has changed the resource since you read it:
+
+```bash
+curl -X PUT https://shieldci.com/api/v1/projects/{project} \
+  -H "Authorization: Bearer shieldci_{token}" \
+  -H "Content-Type: application/json" \
+  -H 'If-Match: "5d41402abc4b2a76b9719d911017c592..."' \
+  -d '{"name": "renamed-app"}'
+```
+
+- If the resource still matches, the update is made and the response carries the new `ETag`.
+- If it was changed meanwhile, the update is refused with `412 Precondition Failed` and nothing is saved. Fetch the resource again and retry with its new `ETag`.
+- `If-Match: *` matches any current version. A list of tags matches if any of them is current. Weak tags (`W/"..."`) never match.
+- The `ETag` covers only what you can change through the API, plus a project's archived state. A new report for a project does not change its `ETag`.
+- Without `If-Match`, updates work as before: the last write wins.
+
+Endpoints that change a team member's role or mark a notification as read do not support `If-Match`.
+
+---
+
 ## Resources
 
 | Resource | Description |

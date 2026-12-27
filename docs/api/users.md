@@ -37,6 +37,8 @@ curl https://shieldci.com/api/v1/user \
 
 ### Response
 
+The response carries an `ETag` header. Send it back in `If-Match` on the next update to make the update only if nothing changed meanwhile - see [Conditional Updates](/api/#conditional-updates).
+
 ```json
 {
   "data": {
@@ -76,6 +78,7 @@ Updates the authenticated user's display name.
 | Header | Value | Required |
 |--------|-------|----------|
 | `Authorization` | `Bearer shieldci_{token}` | Yes |
+| `If-Match` | The `ETag` from your last read - see [Conditional Updates](/api/#conditional-updates) | No |
 | `Content-Type` | `application/json` | Yes |
 
 | Field | Type | Required | Description |
@@ -91,12 +94,15 @@ curl -X PUT https://shieldci.com/api/v1/user \
 
 ### Response
 
+The response carries the resource's new `ETag` header.
+
 Returns the updated user profile in the same shape as [Get Profile](#get-profile).
 
 ### Errors
 
 | Status | Condition |
 |--------|-----------|
+| `412` | `If-Match` does not match the current `ETag`; nothing was saved |
 | `422` | `name` is missing or exceeds 255 characters |
 
 ---
@@ -157,6 +163,7 @@ Enqueues a full data export for the authenticated user. An email notification is
 | Header | Value | Required |
 |--------|-------|----------|
 | `Authorization` | `Bearer shieldci_{token}` | Yes |
+| `Idempotency-Key` | A unique key for this operation - see [Idempotent Requests](/api/#idempotent-requests) | No |
 
 No request body required.
 
@@ -179,7 +186,10 @@ HTTP `202 Accepted`
 
 | Status | Condition |
 |--------|-----------|
+| `400` | The `Idempotency-Key` header is malformed |
 | `409` | A data export is already in progress (within the last 24 hours) |
+| `409` | A request with the same `Idempotency-Key` is still running - retry after `Retry-After` seconds |
+| `422` | The `Idempotency-Key` was already used for a different request |
 
 ---
 
