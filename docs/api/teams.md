@@ -87,7 +87,9 @@ curl https://shieldci.com/api/v1/teams \
 
 Requires ability: **write**
 
-Creates a new shared team and switches the authenticated user's active context to it. The authenticated user becomes the team owner. Creating shared teams requires a **Business or Enterprise** plan.
+Creates a new shared team. The authenticated user becomes the team owner. Creating shared teams requires a **Business or Enterprise** plan.
+
+Creating a team does not change your [current team](/api/projects#list-projects), the one the dashboard shows. To work with the new team through the API, pass its `id` as `team_id` when you [list](/api/projects#list-projects) or [create](/api/projects#create-project) projects.
 
 ### Request
 
@@ -262,6 +264,8 @@ Returns the updated team in the same shape as the `team` object in [Get Team](#g
 Requires ability: **admin**
 
 Permanently deletes a team. Cannot delete your personal team.
+
+If the team you delete is your current team, your current team becomes your personal team. Deleting any other team leaves your current team as it is.
 
 ### Request
 
