@@ -131,7 +131,7 @@ The values are the ones that take effect. All roles that can view the project se
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `id` | integer | Report database ID |
+| `id` | integer | **Deprecated** - the report's database ID. No endpoint accepts it; use `uuid` instead. It will be removed in [ShieldCI release v1.14.0](https://shieldci.com/changelog). |
 | `uuid` | string (UUID) | Report UUID - use this in [Report](/api/reports) URLs |
 | `score` | integer | Overall score (0–100) |
 | `total` | integer | Total number of analyzers run |

@@ -86,7 +86,11 @@ Every endpoint requires a minimum ability. Use the least-privileged token that c
 | `write` | Create and update projects, reports, and teams (includes `read`) |
 | `admin` | Manage tokens (including project API tokens), delete resources, and team members (includes `write`) |
 
-### 4. Handle errors
+### 4. Identify resources
+
+See [Resource IDs](#resource-ids) for the ID each resource uses in URLs.
+
+### 5. Handle errors
 
 All error responses use the same envelope:
 
@@ -99,6 +103,25 @@ All error responses use the same envelope:
 ```
 
 Branch on `code`, which is stable, rather than on `message`. See [Errors](/api/errors) for the status code reference and the full list of [error codes](/api/errors#error-codes). See [Rate Limits](/api/rate-limits) for throttle details and retry guidance.
+
+---
+
+## Resource IDs
+
+Each resource has one ID that the API accepts in URLs. Use the field listed here.
+
+| Resource | ID field | Format | Used in |
+|----------|----------|--------|---------|
+| Project | `id` | UUID string | `{project}` |
+| Report | `uuid` | UUID string | `{report}` |
+| Team | `id` | integer | `{team}`, and the `team_id` of a project |
+| User | `id` | integer | `{user}` in team member endpoints |
+| Personal access token | `id` | integer | `{token}` |
+| Notification | `id` | UUID string | `{notification}` |
+
+Projects, reports and notifications use UUIDs. Teams, users and tokens keep integer IDs: those are stable and will not change format.
+
+A report's integer `id` is **deprecated**. Report responses still include it next to `uuid`, but no endpoint accepts it, and it will be removed in [ShieldCI release v1.14.0](https://shieldci.com/changelog). Read `uuid` instead.
 
 ---
 

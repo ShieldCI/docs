@@ -16,6 +16,10 @@ All endpoints require a valid Sanctum token. See [Authentication](/api/authentic
 The `{report}` URL parameter is always the report's **UUID** (`data[].uuid` in list responses, `data.uuid` in the detail response), not the integer `id`.
 :::
 
+::: warning Report `id` is deprecated
+Report responses still include the integer `id` next to `uuid`, but no endpoint accepts it, and it will be removed in [ShieldCI release v1.14.0](https://shieldci.com/changelog). Identify reports by `uuid`. See [Resource IDs](/api/#resource-ids).
+:::
+
 ---
 
 ## List Reports
@@ -81,7 +85,7 @@ curl "https://shieldci.com/api/v1/projects/550e8400-e29b-41d4-a716-446655440000/
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `id` | integer | Report database ID |
+| `id` | integer | **Deprecated** - the report's database ID. No endpoint accepts it; use `uuid` instead. It will be removed in [ShieldCI release v1.14.0](https://shieldci.com/changelog). |
 | `uuid` | string (UUID) | Report UUID - **use this in report URLs** |
 | `score` | integer | Overall score (0–100) |
 | `total` | integer | Total analyzers run |
