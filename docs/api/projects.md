@@ -86,7 +86,7 @@ curl "https://shieldci.com/api/v1/projects?page=1" \
         "laravel_version": "12",
         "package_version": "1.2.0",
         "total_execution_time": 14.8,
-        "triggered_by": "api",
+        "triggered_by": "ci_cd",
         "analyzed_at": "2026-05-12T09:00:00+00:00",
         "created_at": "2026-05-12T09:00:00+00:00"
       }
@@ -142,7 +142,7 @@ The values are the ones that take effect. All roles that can view the project se
 | `laravel_version` | string\|null | Laravel version of the analyzed project |
 | `package_version` | string\|null | ShieldCI package version used |
 | `total_execution_time` | float\|null | Analysis duration in seconds |
-| `triggered_by` | string\|null | How the analysis was triggered (`api`, `webhook`, etc.) |
+| `triggered_by` | string\|null | How the analysis was triggered: `manual`, `scheduled` or `ci_cd` |
 | `analyzed_at` | string\|null | ISO 8601 timestamp when analysis ran |
 | `created_at` | string\|null | ISO 8601 record creation timestamp |
 
