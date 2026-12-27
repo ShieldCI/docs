@@ -242,7 +242,7 @@ diagnose an analyzer that could not run.
 
 <Badge type="danger" text="DELETE" /> `/api/v1/reports/{report}`
 
-Requires ability: **write** · Team role: **owner** or **admin**
+Requires ability: **admin** · Team role: **owner** or **admin**
 
 Permanently deletes a single report.
 
@@ -274,7 +274,7 @@ curl -X DELETE "https://shieldci.com/api/v1/reports/6ba7b810-9dad-11d1-80b4-00c0
 | Status | Condition |
 |--------|-----------|
 | `401` | Missing or invalid token |
-| `403` | Token lacks `write` ability, no active subscription, the user is not an owner or admin of the team that owns the report's project, or that project is [archived](/api/projects#archive-project) |
+| `403` | Token lacks `admin` ability, no active subscription, the user is not an owner or admin of the team that owns the report's project, or that project is [archived](/api/projects#archive-project) |
 | `404` | Report not found or the report's parent project does not exist |
 
 ---

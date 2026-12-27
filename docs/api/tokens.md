@@ -95,7 +95,7 @@ Maximum of **10 tokens per user**.
 |-------|------|----------|-------------|
 | `name` | string | Yes | Descriptive name (max 255 characters) |
 | `abilities` | string[] | Yes | At least one of `read`, `write`, `admin` |
-| `expires_at` | string | No | ISO 8601 or date string; must be a future date |
+| `expires_at` | string | No | ISO 8601 or date string; must be a future date. Required when the token making the request expires, and must be no later than that token's own expiry |
 
 ```bash
 curl -X POST https://shieldci.com/api/v1/tokens \
@@ -137,6 +137,7 @@ HTTP `201 Created`
 |--------|-----------|
 | `403` | Token limit reached - maximum 10 tokens per user |
 | `422` | Validation failed (`name` missing, `abilities` empty or invalid, `expires_at` in the past) |
+| `422` | The token making the request expires, and `expires_at` is missing or later than that token's expiry. A token cannot create one that outlives it |
 
 **403 response when limit is reached:**
 

@@ -383,7 +383,7 @@ These are returned as `422` validation errors on the field shown. `{Provider}` i
 
 <Badge type="danger" text="DELETE" /> `/api/v1/projects/{project}`
 
-Requires ability: **write** · Team role: **owner** or **admin**
+Requires ability: **admin** · Team role: **owner** or **admin**
 
 Permanently deletes a project and all its reports.
 
@@ -415,7 +415,7 @@ curl -X DELETE "https://shieldci.com/api/v1/projects/550e8400-e29b-41d4-a716-446
 | Status | Condition |
 |--------|-----------|
 | `401` | Missing or invalid token |
-| `403` | Token lacks `write` ability, no active subscription, or the user is not an owner or admin of the project's team |
+| `403` | Token lacks `admin` ability, no active subscription, or the user is not an owner or admin of the project's team |
 | `404` | Project not found |
 
 ---
@@ -424,7 +424,7 @@ curl -X DELETE "https://shieldci.com/api/v1/projects/550e8400-e29b-41d4-a716-446
 
 <Badge type="tip" text="POST" /> `/api/v1/projects/{project}/regenerate-token`
 
-Requires ability: **write** · Team role: **owner**, **admin** or **member**
+Requires ability: **admin** · Team role: **owner**, **admin** or **member**
 
 Generates a new API token for the project and immediately invalidates the previous one. Use this if your existing token is compromised.
 
@@ -461,7 +461,7 @@ The new `api_token` is shown **only once** and replaces the previous token immed
 | Status | Condition |
 |--------|-----------|
 | `401` | Missing or invalid token |
-| `403` | Token lacks `write` ability, no active subscription, or the user is not an owner, admin or member of the project's team |
+| `403` | Token lacks `admin` ability, no active subscription, or the user is not an owner, admin or member of the project's team |
 | `403` | The project is archived, so it is read-only |
 | `404` | Project not found |
 

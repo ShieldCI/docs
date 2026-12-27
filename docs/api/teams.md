@@ -259,7 +259,7 @@ Returns the updated team in the same shape as the `team` object in [Get Team](#g
 
 <Badge type="danger" text="DELETE" /> `/api/v1/teams/{team}`
 
-Requires ability: **write**
+Requires ability: **admin**
 
 Permanently deletes a team. Cannot delete your personal team.
 
@@ -287,7 +287,7 @@ curl -X DELETE "https://shieldci.com/api/v1/teams/3" \
 | Status | Condition |
 |--------|-----------|
 | `401` | Missing or invalid token |
-| `403` | Token lacks permission to delete this team, or team is a personal team |
+| `403` | Token lacks `admin` ability, the user lacks permission to delete this team, or the team is a personal team |
 | `404` | Team not found |
 
 ---

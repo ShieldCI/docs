@@ -59,6 +59,8 @@ A successful `201` response includes the token metadata and a one-time `plain_te
 
 The limit is **10 tokens per user**.
 
+A token that expires can only create tokens that expire no later than it does; see [Create Token](/api/tokens#create-token).
+
 ## Abilities
 
 Each token is granted one or more abilities that determine what it can do. Abilities form a strict hierarchy: a higher ability implicitly includes all lower ones.
@@ -67,7 +69,7 @@ Each token is granted one or more abilities that determine what it can do. Abili
 |---------|----------|----------------|
 | `read` | none | View projects, reports, teams, and notifications |
 | `write` | `read` | Create and update projects, reports, and teams (includes read) |
-| `admin` | `write`, `read` | Manage tokens, delete resources, and team members (includes write) |
+| `admin` | `write`, `read` | Manage tokens (including project API tokens), delete resources, and team members (includes write) |
 | `*` | everything | Satisfies all ability checks (wildcard) |
 
 A token with `write` ability can call any `read` or `write` endpoint. A token with `admin` ability can call any endpoint, including token management and deletion operations.

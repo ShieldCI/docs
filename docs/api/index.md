@@ -33,18 +33,18 @@ All endpoints require a valid Sanctum personal access token and an active subscr
 | `POST` | `/api/v1/projects` | write | Create a project |
 | `GET` | `/api/v1/projects/{project}` | read | Get a project |
 | `PUT` | `/api/v1/projects/{project}` | write | Update a project |
-| `DELETE` | `/api/v1/projects/{project}` | write | Delete a project |
-| `POST` | `/api/v1/projects/{project}/regenerate-token` | write | Regenerate a project's API token |
+| `DELETE` | `/api/v1/projects/{project}` | admin | Delete a project |
+| `POST` | `/api/v1/projects/{project}/regenerate-token` | admin | Regenerate a project's API token |
 | `POST` | `/api/v1/projects/{project}/archive` | write | Archive a project |
 | `POST` | `/api/v1/projects/{project}/unarchive` | write | Unarchive a project |
 | `GET` | `/api/v1/projects/{project}/reports` | read | List reports for a project |
 | `GET` | `/api/v1/reports/{report}` | read | Get a full report |
-| `DELETE` | `/api/v1/reports/{report}` | write | Delete a report |
+| `DELETE` | `/api/v1/reports/{report}` | admin | Delete a report |
 | `GET` | `/api/v1/teams` | read | List teams |
 | `POST` | `/api/v1/teams` | write | Create a team |
 | `GET` | `/api/v1/teams/{team}` | read | Get a team and its members |
 | `PUT` | `/api/v1/teams/{team}` | write | Rename a team |
-| `DELETE` | `/api/v1/teams/{team}` | write | Delete a team |
+| `DELETE` | `/api/v1/teams/{team}` | admin | Delete a team |
 | `POST` | `/api/v1/teams/{team}/members` | admin | Invite a member |
 | `PUT` | `/api/v1/teams/{team}/members/{user}` | admin | Update a member's role |
 | `DELETE` | `/api/v1/teams/{team}/members/{user}` | admin | Remove a member |
@@ -84,7 +84,7 @@ Every endpoint requires a minimum ability. Use the least-privileged token that c
 |---------|---------------|
 | `read` | View projects, reports, teams, and notifications |
 | `write` | Create and update projects, reports, and teams (includes `read`) |
-| `admin` | Manage tokens, delete resources, and team members (includes `write`) |
+| `admin` | Manage tokens (including project API tokens), delete resources, and team members (includes `write`) |
 
 ### 4. Handle errors
 
