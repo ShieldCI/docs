@@ -69,7 +69,7 @@ curl "https://shieldci.com/api/v1/projects/550e8400-e29b-41d4-a716-446655440000/
       "laravel_version": "12",
       "package_version": "1.2.0",
       "total_execution_time": 14.8,
-      "triggered_by": "api",
+      "triggered_by": "ci_cd",
       "analyzed_at": "2026-05-12T09:00:00+00:00",
       "created_at": "2026-05-12T09:00:00+00:00"
     }
@@ -95,7 +95,7 @@ curl "https://shieldci.com/api/v1/projects/550e8400-e29b-41d4-a716-446655440000/
 | `laravel_version` | string\|null | Laravel version of the analyzed application |
 | `package_version` | string\|null | ShieldCI package version that ran the analysis |
 | `total_execution_time` | float\|null | Total analysis duration in seconds |
-| `triggered_by` | string\|null | How the analysis was triggered (`api`, `webhook`, etc.) |
+| `triggered_by` | string\|null | How the analysis was triggered: `manual`, `scheduled` or `ci_cd` |
 | `analyzed_at` | string\|null | ISO 8601 timestamp when analysis ran |
 | `created_at` | string\|null | ISO 8601 record creation timestamp |
 
@@ -115,7 +115,7 @@ curl "https://shieldci.com/api/v1/projects/550e8400-e29b-41d4-a716-446655440000/
 
 Requires ability: **read**
 
-Returns the full detail for a single report, including per-analyzer results and all issues.
+Returns the full detail for a single report, including per-analyzer results and every issue. Each result lists its active issues in `issues` and the issues that were suppressed in `suppressed_issues`, so `issues` agrees with `total_issues`.
 
 ### Request
 
@@ -155,7 +155,7 @@ Contains all summary fields plus a `results` array with per-analyzer detail:
     "laravel_version": "12",
     "package_version": "1.2.0",
     "total_execution_time": 14.8,
-    "triggered_by": "api",
+    "triggered_by": "ci_cd",
     "analyzed_at": "2026-05-12T09:00:00+00:00",
     "created_at": "2026-05-12T09:00:00+00:00",
     "results": [
@@ -165,12 +165,30 @@ Contains all summary fields plus a `results` array with per-analyzer detail:
         "category": "security",
         "status": "failed",
         "execution_time": 1.2,
+        "message": null,
+        "metadata": {
+          "description": "Detects unescaped output that may contain user input",
+          "docsUrl": "https://docs.shieldci.com/analyzers/security/xss-vulnerabilities",
+          "severity": "high",
+          "timeToFix": 15
+        },
         "issues": [
           {
+            "fingerprint": "3f2a9c1e5b7d4f60a8e2c9b1d4f7a3e6c2b8d5f1a9e4c7b3d6f2a8e5c1b9d4f7",
             "message": "Unescaped blade output with possible user input",
             "severity": "high",
             "location": { "file": "resources/views/user/profile.blade.php", "line": 42 },
             "recommendation": "Use {{ }} for automatic escaping or sanitize the value before output."
+          }
+        ],
+        "suppressed_issues": [
+          {
+            "fingerprint": "9b4e1d7a2c6f3e8b5a1d9c4f7e2b6a3d8c5f1e9b4a7d2c6f3e8b5a1d9c4f7e2b",
+            "message": "Unescaped blade output with possible user input",
+            "severity": "high",
+            "location": { "file": "resources/views/admin/report.blade.php", "line": 17 },
+            "recommendation": "Use {{ }} for automatic escaping or sanitize the value before output.",
+            "suppression": { "type": "platform", "description": "False Positive" }
           }
         ]
       },
@@ -180,7 +198,10 @@ Contains all summary fields plus a `results` array with per-analyzer detail:
         "category": "security",
         "status": "passed",
         "execution_time": 0.8,
-        "issues": []
+        "message": null,
+        "metadata": {},
+        "issues": [],
+        "suppressed_issues": []
       }
     ]
   }
@@ -197,8 +218,9 @@ Contains all summary fields plus a `results` array with per-analyzer detail:
 | `status` | string | `passed`, `failed`, `warning`, `skipped`, or `error` |
 | `execution_time` | float\|null | Time this analyzer took in seconds |
 | `message` | string\|null | The analyzer's own summary. When `status` is `error` this is the reason it could not run. Stored stripped of control characters and capped at 1000 characters |
-| `issues` | array | List of issues found (empty array if none) |
-| `metadata` | object | Analyzer descriptors — see below |
+| `issues` | array | Active issues found (empty array if none). Suppressed issues are not included |
+| `suppressed_issues` | array | Issues found but suppressed, each with a `suppression` object (empty array if none) |
+| `metadata` | object | Analyzer descriptors — see below. An empty object when the analyzer sent none |
 
 **`results[].metadata` fields:**
 
@@ -226,7 +248,17 @@ diagnose an analyzer that could not run.
 | `message` | string | Description of the issue |
 | `severity` | string | `critical`, `high`, `medium`, `low`, or `info` |
 | `location` | object | `{file: string, line: integer}` - may be empty if no location available |
+| `fingerprint` | string | Stable identifier for the issue across reports of the same project |
 | `recommendation` | string\|null | Suggested fix |
+
+**`results[].suppressed_issues[]` fields:**
+
+Every field of `results[].issues[]`, plus:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `suppression.type` | string\|null | How the issue was suppressed: `inline` (an annotation in code), `config` (the package configuration), `baseline` (a baseline file) or `platform` (suppressed in the dashboard). `null` when the package reported no type it recognises |
+| `suppression.description` | string\|null | The reason given for the suppression, if any |
 
 ### Errors
 
