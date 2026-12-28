@@ -24,6 +24,9 @@ All endpoints require a valid Sanctum personal access token and an active subscr
 | `PUT` | `/api/v1/user` | write | Update your display name |
 | `DELETE` | `/api/v1/user` | admin | Delete your account |
 | `POST` | `/api/v1/user/export-data` | write | Request a data export |
+| `GET` | `/api/v1/user/data-exports` | read | List data exports |
+| `GET` | `/api/v1/user/data-exports/{dataExport}` | read | Get a data export |
+| `GET` | `/api/v1/user/data-exports/{dataExport}/download` | read | Download a data export |
 | `GET` | `/api/v1/user/notifications` | read | List notifications |
 | `PUT` | `/api/v1/user/notifications/{notification}/read` | write | Mark a notification as read |
 | `GET` | `/api/v1/tokens` | read | List personal access tokens |
@@ -118,8 +121,9 @@ Each resource has one ID that the API accepts in URLs. Use the field listed here
 | User | `id` | integer | `{user}` in team member endpoints |
 | Personal access token | `id` | integer | `{token}` |
 | Notification | `id` | UUID string | `{notification}` |
+| Data export | `id` | integer | `{dataExport}` |
 
-Projects, reports and notifications use UUIDs. Teams, users and tokens keep integer IDs: those are stable and will not change format.
+Projects, reports and notifications use UUIDs. Teams, users, tokens and data exports keep integer IDs: those are stable and will not change format.
 
 Report responses no longer include the integer `id` that earlier releases returned next to `uuid`; it was removed in [ShieldCI release v1.13.0](https://shieldci.com/changelog). Identify reports by `uuid`.
 
