@@ -63,10 +63,17 @@ Codes are stable: a code is never renamed or removed, though new codes may be ad
 | `cannot_change_own_role` | `403` | You can't change your own role |
 | `cannot_remove_owner` | `403` | The team owner can't be removed |
 | `cannot_remove_self` | `403` | You can't remove yourself through the member endpoint |
-| `not_found` | `404` | The resource does not exist, or is another user's token or notification |
+| `cannot_leave_personal_team` | `403` | You can't leave your personal team |
+| `owner_cannot_leave` | `403` | The team owner can't leave; transfer ownership first |
+| `new_owner_subscription_required` | `403` | The member you're transferring ownership to has no subscription of their own |
+| `new_owner_member_limit_exceeded` | `403` | The new owner's plan doesn't cover the team's members |
+| `new_owner_retention_shorter` | `403` | The new owner's plan keeps reports for less time, so some of the team's reports would be deleted |
+| `new_owner_project_limit_exceeded` | `403` | The new owner's plan doesn't cover the team's active projects |
+| `not_found` | `404` | The resource does not exist, or is another user's token or notification, or another team's invitation |
 | `member_not_found` | `404` | The user is not a member of the team |
 | `method_not_allowed` | `405` | The endpoint does not support this HTTP method |
 | `export_in_progress` | `409` | A data export is already being prepared |
+| `already_owner` | `409` | You tried to transfer a team's ownership to yourself |
 | `idempotency_request_in_progress` | `409` | A request with the same `Idempotency-Key` is still running |
 | `precondition_failed` | `412` | `If-Match` does not match the resource's current `ETag` - see [Conditional Updates](/api/#conditional-updates) |
 | `validation_failed` | `422` | One or more fields failed validation; see `errors` |
