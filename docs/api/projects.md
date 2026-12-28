@@ -69,7 +69,6 @@ curl "https://shieldci.com/api/v1/projects?page=1" \
         "ticket_target_project_name": "Security Backlog"
       },
       "latest_report": {
-        "id": 42,
         "uuid": "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
         "score": 87,
         "total": 100,
@@ -131,7 +130,6 @@ The values are the ones that take effect. All roles that can view the project se
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `id` | integer | Report database ID |
 | `uuid` | string (UUID) | Report UUID - use this in [Report](/api/reports) URLs |
 | `score` | integer | Overall score (0–100) |
 | `total` | integer | Total number of analyzers run |

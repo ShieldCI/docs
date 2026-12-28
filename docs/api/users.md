@@ -211,8 +211,17 @@ curl "https://shieldci.com/api/v1/user/notifications?page=1" \
   "data": [
     {
       "id": "550e8400-e29b-41d4-a716-446655440000",
-      "type": "App\\Notifications\\ReportReady",
-      "data": { "report_uuid": "...", "project_name": "my-app" },
+      "type": "...",
+      "data": {
+        "type": "report.completed",
+        "title": "Analysis Complete",
+        "message": "my-app scored 87%: 92 passed, 5 failed, 3 warnings",
+        "project_name": "my-app",
+        "score": 87,
+        "failed": 5,
+        "warnings": 3,
+        "action_url": "/projects/550e8400-e29b-41d4-a716-446655440000/reports/1234"
+      },
       "read_at": null,
       "created_at": "2026-05-13T10:00:00+00:00"
     }
@@ -225,8 +234,9 @@ curl "https://shieldci.com/api/v1/user/notifications?page=1" \
 | Field | Type | Description |
 |-------|------|-------------|
 | `id` | string (UUID) | Unique notification ID |
-| `type` | string | Fully-qualified notification class name |
-| `data` | object | Notification payload (varies by type) |
+| `type` | string | Internal name of the notification. Its value may change at any time; branch on `data.type` instead |
+| `data` | object | Notification payload. Its fields vary by kind, but every notification has `data.type` (for example `report.completed`, `score.dropped`, `critical.issues`), `title` and `message` |
+| `data.action_url` | string | Where the notification leads: usually a page of the ShieldCI dashboard (a path relative to `https://shieldci.com`, or an absolute URL), or, for a payment that needs action, the payment provider's hosted invoice page. It is meant to be opened, not parsed: it may contain IDs the API does not accept. Use the [Projects](/api/projects) and [Reports](/api/reports) endpoints for project and report UUIDs |
 | `read_at` | string\|null | ISO 8601 timestamp when notification was read; null if unread |
 | `created_at` | string\|null | ISO 8601 creation timestamp |
 
