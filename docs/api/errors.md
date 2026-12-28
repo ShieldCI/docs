@@ -63,11 +63,13 @@ Codes are stable: a code is never renamed or removed, though new codes may be ad
 | `cannot_change_own_role` | `403` | You can't change your own role |
 | `cannot_remove_owner` | `403` | The team owner can't be removed |
 | `cannot_remove_self` | `403` | You can't remove yourself through the member endpoint |
-| `not_found` | `404` | The resource does not exist, or is another user's token or notification |
+| `not_found` | `404` | The resource does not exist, or is another user's token, notification or data export |
 | `member_not_found` | `404` | The user is not a member of the team |
 | `method_not_allowed` | `405` | The endpoint does not support this HTTP method |
 | `export_in_progress` | `409` | A data export is already being prepared |
+| `export_not_ready` | `409` | The data export is still being prepared, or it failed, so it can't be downloaded |
 | `idempotency_request_in_progress` | `409` | A request with the same `Idempotency-Key` is still running |
+| `export_expired` | `410` | The data export has expired, so it can't be downloaded |
 | `precondition_failed` | `412` | `If-Match` does not match the resource's current `ETag` - see [Conditional Updates](/api/#conditional-updates) |
 | `validation_failed` | `422` | One or more fields failed validation; see `errors` |
 | `idempotency_key_reused` | `422` | The `Idempotency-Key` was already used for a different request |
@@ -86,8 +88,9 @@ Other statuses use a code named after the status, such as `bad_request` (`400`),
 | `400` | Bad Request | The `Idempotency-Key` header is malformed - see [Idempotent Requests](/api/#idempotent-requests) |
 | `401` | Unauthenticated | No token, invalid token, or revoked token |
 | `403` | Forbidden | Valid token but insufficient ability, unverified email address, no active subscription, not a member of the resource's team, a team role that does not allow the action, an [archived](/api/projects#archive-project) project, or the team's [project limit](/api/projects#project-limit-reached) |
-| `404` | Not Found | Resource does not exist, is another user's token or notification, or (on team member endpoints) the user is not a member of the team |
-| `409` | Conflict | Operation conflicts with current state (e.g., duplicate export), or a request with the same `Idempotency-Key` is still running |
+| `404` | Not Found | Resource does not exist, is another user's token, notification or data export, or (on team member endpoints) the user is not a member of the team |
+| `409` | Conflict | Operation conflicts with current state (e.g., duplicate export, or downloading an export that is not ready), or a request with the same `Idempotency-Key` is still running |
+| `410` | Gone | The data export has expired |
 | `412` | Precondition Failed | The `If-Match` header does not match the resource's current `ETag` - see [Conditional Updates](/api/#conditional-updates) |
 | `422` | Unprocessable Entity | Validation failed (the `errors` object has field-level details), or an `Idempotency-Key` was reused for a different request |
 | `405` | Method Not Allowed | HTTP verb not supported for this endpoint |
