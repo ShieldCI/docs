@@ -47,6 +47,7 @@ Codes are stable: a code is never renamed or removed, though new codes may be ad
 
 | Code | Status | Meaning |
 |------|--------|---------|
+| `invalid_idempotency_key` | `400` | The `Idempotency-Key` header is malformed - see [Idempotent Requests](/api/#idempotent-requests) |
 | `unauthenticated` | `401` | No token, an invalid token, or a revoked token |
 | `email_not_verified` | `403` | The account behind the token has not verified its email address |
 | `subscription_required` | `403` | The account has no active subscription |
@@ -66,7 +67,10 @@ Codes are stable: a code is never renamed or removed, though new codes may be ad
 | `member_not_found` | `404` | The user is not a member of the team |
 | `method_not_allowed` | `405` | The endpoint does not support this HTTP method |
 | `export_in_progress` | `409` | A data export is already being prepared |
+| `idempotency_request_in_progress` | `409` | A request with the same `Idempotency-Key` is still running |
+| `precondition_failed` | `412` | `If-Match` does not match the resource's current `ETag` - see [Conditional Updates](/api/#conditional-updates) |
 | `validation_failed` | `422` | One or more fields failed validation; see `errors` |
+| `idempotency_key_reused` | `422` | The `Idempotency-Key` was already used for a different request |
 | `rate_limited` | `429` | You exceeded your plan's rate limit |
 | `server_error` | `500` | An unexpected server-side failure |
 
@@ -79,11 +83,13 @@ Other statuses use a code named after the status, such as `bad_request` (`400`),
 | `200` | OK | Request succeeded; response contains requested data |
 | `201` | Created | Resource created successfully |
 | `202` | Accepted | Request accepted for async processing (e.g., data export) |
+| `400` | Bad Request | The `Idempotency-Key` header is malformed - see [Idempotent Requests](/api/#idempotent-requests) |
 | `401` | Unauthenticated | No token, invalid token, or revoked token |
 | `403` | Forbidden | Valid token but insufficient ability, unverified email address, no active subscription, not a member of the resource's team, a team role that does not allow the action, an [archived](/api/projects#archive-project) project, or the team's [project limit](/api/projects#project-limit-reached) |
 | `404` | Not Found | Resource does not exist, is another user's token or notification, or (on team member endpoints) the user is not a member of the team |
-| `409` | Conflict | Operation conflicts with current state (e.g., duplicate export) |
-| `422` | Unprocessable Entity | Validation failed - `errors` object contains field-level details |
+| `409` | Conflict | Operation conflicts with current state (e.g., duplicate export), or a request with the same `Idempotency-Key` is still running |
+| `412` | Precondition Failed | The `If-Match` header does not match the resource's current `ETag` - see [Conditional Updates](/api/#conditional-updates) |
+| `422` | Unprocessable Entity | Validation failed (the `errors` object has field-level details), or an `Idempotency-Key` was reused for a different request |
 | `405` | Method Not Allowed | HTTP verb not supported for this endpoint |
 | `429` | Too Many Requests | Rate limit exceeded; see `Retry-After` header |
 | `500` | Server Error | Unexpected server-side failure |
@@ -161,6 +167,54 @@ The user cannot perform this action on this resource: they are not a member of t
 ```
 
 The resource does not exist or has been deleted. Another user's API token or notification also returns 404, as does a team member endpoint called for a user who is not on that team. A project, report or team that exists but that you cannot access returns [403](#_403-action-not-allowed) instead.
+
+### 400 - Invalid Idempotency Key
+
+```json
+{
+  "error": "Invalid Idempotency Key",
+  "code": "invalid_idempotency_key",
+  "message": "The Idempotency-Key header must be 1 to 255 visible ASCII characters."
+}
+```
+
+The `Idempotency-Key` header is empty, too long, or contains spaces or non-ASCII characters. See [Idempotent Requests](/api/#idempotent-requests).
+
+### 409 - Idempotency Key In Use
+
+```json
+{
+  "error": "Conflict",
+  "code": "idempotency_request_in_progress",
+  "message": "A request with this Idempotency-Key is still being processed. Retry once it has finished."
+}
+```
+
+The first request sent with this `Idempotency-Key` has not finished yet. Wait for the number of seconds in the `Retry-After` header, then retry. You will get that request's response.
+
+### 412 - Precondition Failed
+
+```json
+{
+  "error": "Precondition Failed",
+  "code": "precondition_failed",
+  "message": "The resource was changed since you read it. Fetch it again and retry with its new ETag."
+}
+```
+
+The `If-Match` header named a version of the resource that is no longer current, so the update was not made. See [Conditional Updates](/api/#conditional-updates).
+
+### 422 - Idempotency Key Reused
+
+```json
+{
+  "error": "Idempotency Key Reused",
+  "code": "idempotency_key_reused",
+  "message": "This Idempotency-Key was already used for a different request. Use a new key for a new request."
+}
+```
+
+The key was already used, within the last 24 hours, for a request with a different method, path, query string or body. Use a new key.
 
 ### 422 - Validation Failed
 
