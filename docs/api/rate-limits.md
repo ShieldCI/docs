@@ -39,7 +39,8 @@ When you exceed the limit the API returns HTTP `429`:
 ```json
 {
   "error": "Too Many Requests",
-  "message": "Rate limit exceeded. Please wait before making more requests.",
+  "code": "rate_limited",
+  "message": "Too Many Attempts.",
   "retry_after": 43
 }
 ```

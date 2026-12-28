@@ -93,11 +93,12 @@ All error responses use the same envelope:
 ```json
 {
   "error": "ErrorType",
+  "code": "machine_readable_code",
   "message": "Human-readable description."
 }
 ```
 
-See [Errors](/api/errors) for the full status code reference. See [Rate Limits](/api/rate-limits) for throttle details and retry guidance.
+Branch on `code`, which is stable, rather than on `message`. See [Errors](/api/errors) for the status code reference and the full list of [error codes](/api/errors#error-codes). See [Rate Limits](/api/rate-limits) for throttle details and retry guidance.
 
 ---
 
