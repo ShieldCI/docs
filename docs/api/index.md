@@ -121,7 +121,7 @@ Each resource has one ID that the API accepts in URLs. Use the field listed here
 
 Projects, reports and notifications use UUIDs. Teams, users and tokens keep integer IDs: those are stable and will not change format.
 
-A report's integer `id` is **deprecated**. Report responses still include it next to `uuid`, but no endpoint accepts it, and it will be removed in [ShieldCI release v1.14.0](https://shieldci.com/changelog). Read `uuid` instead.
+Report responses no longer include the integer `id` that earlier releases returned next to `uuid`; it was removed in [ShieldCI release v1.13.0](https://shieldci.com/changelog). Identify reports by `uuid`.
 
 ---
 
