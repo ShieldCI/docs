@@ -126,26 +126,7 @@ curl "https://shieldci.com/api/v1/projects?page=1" \
 
 The values are the ones that take effect. All roles that can view the project see them, including members and read-only users; only owners and admins can change them.
 
-**`latest_report` fields** (present when at least one report exists):
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `uuid` | string (UUID) | Report UUID - use this in [Report](/api/reports) URLs |
-| `score` | integer | Overall score (0–100) |
-| `total` | integer | Total number of analyzers run |
-| `passed` | integer | Analyzers that passed |
-| `failed` | integer | Analyzers that failed |
-| `warnings` | integer | Analyzers with warnings |
-| `skipped` | integer | Analyzers skipped |
-| `errors` | integer | Analyzers that errored |
-| `total_issues` | integer | Total number of issues found |
-| `issues_by_severity` | object | Issue counts: `{critical, high, medium, low, info}` |
-| `laravel_version` | string\|null | Laravel version of the analyzed project |
-| `package_version` | string\|null | ShieldCI package version used |
-| `total_execution_time` | float\|null | Analysis duration in seconds |
-| `triggered_by` | string\|null | How the analysis was triggered: `manual`, `scheduled` or `ci_cd` |
-| `analyzed_at` | string\|null | ISO 8601 timestamp when analysis ran |
-| `created_at` | string\|null | ISO 8601 record creation timestamp |
+**`latest_report`** (present when at least one report exists) is a report summary, with the same fields as an item of [List Reports](/api/reports#list-reports), including the report's `environment` and the `git_branch`, `git_commit` and `pr_number` its CI run sent.
 
 ### Errors
 
@@ -497,7 +478,7 @@ Requires ability: **write** · Team role: **owner** or **admin**
 Archives a project. An archived project:
 
 - Rejects uploads from the ShieldCI package: its API token gets a `403` [`project_archived`](/getting-started/troubleshooting#report-upload-rejected-project-archived) response. The token is kept, so uploads resume after you unarchive.
-- Is read-only: [Update Project](#update-project), [Regenerate Token](#regenerate-token) and [Delete Report](/api/reports#delete-report) return `403`.
+- Is read-only: [Update Project](#update-project), [Regenerate Token](#regenerate-token), [Delete Report](/api/reports#delete-report), [Set Baseline Report](/api/reports#set-baseline-report) and [Clear Baseline Report](/api/reports#clear-baseline-report) return `403`.
 - Keeps its reports and history, which stay readable.
 - Does not count toward the team's project limit.
 - Can still be [deleted](#delete-project).

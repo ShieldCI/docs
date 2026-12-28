@@ -38,6 +38,11 @@ All endpoints require a valid Sanctum personal access token and an active subscr
 | `POST` | `/api/v1/projects/{project}/archive` | write | Archive a project |
 | `POST` | `/api/v1/projects/{project}/unarchive` | write | Unarchive a project |
 | `GET` | `/api/v1/projects/{project}/reports` | read | List reports for a project |
+| `GET` | `/api/v1/projects/{project}/reports/latest` | read | Get a project's latest report, for example for a branch |
+| `GET` | `/api/v1/projects/{project}/reports/compare` | read | Compare two reports |
+| `GET` | `/api/v1/projects/{project}/baseline` | read | Get a project's baseline report |
+| `PUT` | `/api/v1/projects/{project}/baseline` | write | Set a project's baseline report |
+| `DELETE` | `/api/v1/projects/{project}/baseline` | write | Clear a project's baseline report |
 | `GET` | `/api/v1/reports/{report}` | read | Get a full report |
 | `DELETE` | `/api/v1/reports/{report}` | admin | Delete a report |
 | `GET` | `/api/v1/teams` | read | List teams |
@@ -83,7 +88,7 @@ Every endpoint requires a minimum ability. Use the least-privileged token that c
 | Ability | What it covers |
 |---------|---------------|
 | `read` | View projects, reports, teams, and notifications |
-| `write` | Create and update projects, reports, and teams (includes `read`) |
+| `write` | Create and update projects, reports, and teams, and set or clear a project's baseline report (includes `read`) |
 | `admin` | Manage tokens (including project API tokens), delete resources, and team members (includes `write`) |
 
 ### 4. Identify resources
@@ -164,7 +169,7 @@ curl -X PUT https://shieldci.com/api/v1/projects/{project} \
 - The `ETag` covers only what you can change through the API, plus a project's archived state. A new report for a project does not change its `ETag`.
 - Without `If-Match`, updates work as before: the last write wins.
 
-Endpoints that change a team member's role or mark a notification as read do not support `If-Match`.
+Endpoints that change a team member's role, mark a notification as read or set a project's baseline report do not support `If-Match`.
 
 ---
 
@@ -175,7 +180,7 @@ Endpoints that change a team member's role or mark a notification as read do not
 | [Users](/api/users) | Manage your profile, data exports, and notifications |
 | [Tokens](/api/tokens) | Create and revoke personal access tokens |
 | [Projects](/api/projects) | Manage the projects your ShieldCI package reports to |
-| [Reports](/api/reports) | View and delete analysis reports |
+| [Reports](/api/reports) | List, filter, compare and delete analysis reports, and set a project's baseline report |
 | [Teams](/api/teams) | Create teams and manage their members |
 
 ---
