@@ -24,7 +24,9 @@ The `{project}` URL parameter is always the project's **UUID** (`data.id` in lis
 
 Requires ability: **read**
 
-Returns a paginated list of projects belonging to the authenticated user's current team, ordered by creation date descending. Each project includes its latest report summary if one exists. Archived and active projects are both listed unless you pass `archived`.
+Returns a paginated list of the projects of one team, ordered by creation date descending: the team you name with `team_id`, or your current team without it. Your current team is the one the dashboard shows: the team `current_team_id` names in [Get Profile](/api/users#get-profile), or your personal team when `current_team_id` is `null` or names a team you no longer belong to. Each project includes its latest report summary if one exists. Archived and active projects are both listed unless you pass `archived`.
+
+Use [List Teams](/api/teams#list-teams) to find the IDs of the teams you belong to.
 
 ### Request
 
@@ -36,6 +38,7 @@ Returns a paginated list of projects belonging to the authenticated user's curre
 | Query parameter | Type | Description |
 |-----------------|------|-------------|
 | `page` | integer | Page number (default `1`) |
+| `team_id` | integer | ID of the team whose projects to list. You must be a member of it. Omit it to list your current team's projects. |
 | `archived` | boolean | `true` or `1` lists only archived projects; `false` or `0` lists only active ones. Omit it to list both. |
 
 ```bash
@@ -151,8 +154,9 @@ The values are the ones that take effect. All roles that can view the project se
 | Status | Condition |
 |--------|-----------|
 | `401` | Missing or invalid token |
-| `403` | Token lacks `read` ability or no active subscription |
-| `422` | `archived` is not one of `true`, `false`, `1`, `0` (an empty value is rejected too) |
+| `403` | Token lacks `read` ability, no active subscription, or you are not a member of the team `team_id` names |
+| `404` | The team `team_id` names does not exist |
+| `422` | `archived` is not one of `true`, `false`, `1`, `0` (an empty value is rejected too), or `team_id` is not a positive integer |
 
 ---
 
@@ -162,7 +166,9 @@ The values are the ones that take effect. All roles that can view the project se
 
 Requires ability: **write** · Team role: **owner**, **admin** or **member**
 
-Creates a new project under the authenticated user's current team. Returns a one-time API token for use with the ShieldCI Laravel package.
+Creates a new project in the team you name with `team_id`, or in your [current team](#list-projects) without it. Returns a one-time API token for use with the ShieldCI Laravel package.
+
+Your role is checked in the team the project is created in: you need the owner, admin or member role there, whatever your role in your current team.
 
 The number of active projects a team can have is set by the **team owner's** plan, whoever makes the request. [Archived](#archive-project) projects do not count toward it.
 
@@ -179,6 +185,7 @@ The number of active projects a team can have is set by the **team owner's** pla
 | `description` | string | No | Description (max 1,000 characters) |
 | `repository_url` | string | No | Repository URL (max 500 characters) |
 | `laravel_version` | string | Yes | Laravel major version - one of `9`, `10`, `11`, `12`, `13` |
+| `team_id` | integer | No | ID of the team to create the project in. You must be a member of it with the owner, admin or member role. Omit it to create the project in your current team. |
 
 ```bash
 curl -X POST https://shieldci.com/api/v1/projects \
@@ -217,9 +224,10 @@ HTTP `201 Created`
 | Status | Condition |
 |--------|-----------|
 | `401` | Missing or invalid token |
-| `403` | Token lacks `write` ability, no active subscription, or not allowed to create projects in the current team (read-only role, no team, or the team's plan does not cover it) |
+| `403` | Token lacks `write` ability, no active subscription, or not allowed to create projects in the team (not a member, read-only role, no team, or the team's plan does not cover it) |
 | `403` | The team is at its owner's plan project limit - see [Project limit reached](#project-limit-reached) |
-| `422` | Validation failed - `name` missing, `laravel_version` invalid, `repository_url` not a valid URL |
+| `404` | The team `team_id` names does not exist |
+| `422` | Validation failed - `name` missing, `laravel_version` invalid, `repository_url` not a valid URL, or `team_id` not a positive integer. A malformed `team_id` is reported on its own, before the other fields are checked. |
 
 #### Project limit reached
 
