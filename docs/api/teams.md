@@ -148,7 +148,11 @@ HTTP `201 Created`
 
 Requires ability: **read**
 
-Returns the team's details and its full member list.
+Returns the team's details. List its members with [List Members](#list-members).
+
+::: warning Members are no longer included
+Until [ShieldCI release v1.13.0](https://shieldci.com/changelog) this response also carried every member in a `members` array. That array was removed, so a large team's response stays small: use [List Members](#list-members), which returns them a page at a time.
+:::
 
 ### Request
 
@@ -181,8 +185,54 @@ The response carries an `ETag` header. Send it back in `If-Match` on the next up
     "member_count": 2,
     "project_count": 5,
     "created_at": "2026-02-10T09:00:00+00:00"
-  },
-  "members": [
+  }
+}
+```
+
+### Errors
+
+| Status | Condition |
+|--------|-----------|
+| `401` | Missing or invalid token |
+| `403` | Token lacks `read` ability, no active subscription, or the user is not a member of the team |
+| `404` | Team not found |
+
+---
+
+## List Members
+
+<Badge type="info" text="GET" /> `/api/v1/teams/{team}/members`
+
+Requires ability: **read**
+
+Returns the team's members, 50 per page, in the order they joined. Any member of the team can list them.
+
+### Request
+
+| Header | Value | Required |
+|--------|-------|----------|
+| `Authorization` | `Bearer shieldci_{token}` | Yes |
+| `Accept` | `application/json` | Recommended |
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `team` | integer | Team ID |
+
+| Query parameter | Type | Description |
+|-----------------|------|-------------|
+| `page` | integer | Page number (default 1) |
+
+```bash
+curl "https://shieldci.com/api/v1/teams/3/members?page=1" \
+  -H "Authorization: Bearer shieldci_{token}" \
+  -H "Accept: application/json"
+```
+
+### Response
+
+```json
+{
+  "data": [
     {
       "id": 5,
       "name": "Jane Smith",
@@ -199,7 +249,9 @@ The response carries an `ETag` header. Send it back in `If-Match` on the next up
       "role": "member",
       "joined_at": "2026-03-01T11:00:00+00:00"
     }
-  ]
+  ],
+  "links": { "first": "...", "last": "...", "prev": null, "next": null },
+  "meta": { "current_page": 1, "per_page": 50, "total": 2 }
 }
 ```
 
@@ -312,7 +364,7 @@ curl -X DELETE "https://shieldci.com/api/v1/teams/3" \
 
 Requires ability: **admin**
 
-Sends a team invitation email to the specified address. The invitation must be accepted by the recipient. Inviting someone who already has a pending invitation purges the old invitation and resends it.
+Sends a team invitation email to the specified address. The invitation must be accepted by the recipient. An address that already has a pending invitation is refused; send that one again with [Resend Invitation](#resend-invitation). An expired invitation is replaced by the new one.
 
 ### Request
 
@@ -353,7 +405,7 @@ HTTP `201 Created`
 | `403` | Token lacks `admin` ability or user lacks permission to invite members |
 | `404` | Team not found |
 | `409` | A request with the same `Idempotency-Key` is still running - retry after `Retry-After` seconds |
-| `422` | Email is already an active team member, role is `owner`, or email is invalid |
+| `422` | Email is already an active team member or has a pending invitation, role is `owner`, or email is invalid |
 | `422` | The `Idempotency-Key` was already used for a different request |
 
 ---
@@ -414,7 +466,7 @@ curl -X PUT "https://shieldci.com/api/v1/teams/3/members/8" \
 
 Requires ability: **admin**
 
-Removes a member from the team. Cannot remove the team owner or yourself (use account deletion to leave a team you own).
+Removes a member from the team. Cannot remove the team owner or yourself: leave with [Leave Team](#leave-team), and an owner must [Transfer Ownership](#transfer-ownership) first.
 
 ### Request
 
@@ -450,11 +502,276 @@ curl -X DELETE "https://shieldci.com/api/v1/teams/3/members/8" \
 
 ---
 
+## List Invitations
+
+<Badge type="info" text="GET" /> `/api/v1/teams/{team}/invitations`
+
+Requires ability: **read**
+
+Returns the team's pending invitations, 50 per page, oldest first. Expired invitations are left out. Any member of the team can list them. The link emailed to the invitee is never returned.
+
+### Request
+
+| Header | Value | Required |
+|--------|-------|----------|
+| `Authorization` | `Bearer shieldci_{token}` | Yes |
+| `Accept` | `application/json` | Recommended |
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `team` | integer | Team ID |
+
+| Query parameter | Type | Description |
+|-----------------|------|-------------|
+| `page` | integer | Page number (default 1) |
+
+```bash
+curl "https://shieldci.com/api/v1/teams/3/invitations?page=1" \
+  -H "Authorization: Bearer shieldci_{token}" \
+  -H "Accept: application/json"
+```
+
+### Response
+
+```json
+{
+  "data": [
+    {
+      "id": 12,
+      "email": "new@example.com",
+      "role": "member",
+      "invited_by": { "id": 5, "name": "Jane Smith" },
+      "expires_at": "2026-03-08T11:00:00+00:00",
+      "created_at": "2026-03-01T11:00:00+00:00"
+    }
+  ],
+  "links": { "first": "...", "last": "...", "prev": null, "next": null },
+  "meta": { "current_page": 1, "per_page": 50, "total": 1 }
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | integer | Invitation ID - use in the revoke and resend URLs |
+| `email` | string | Invited address |
+| `role` | string | Role the invitee gets on accepting: `admin`, `member`, or `readonly` |
+| `invited_by` | object\|null | Who sent it (`id`, `name`); null if that account was deleted |
+| `expires_at` | string | ISO 8601 timestamp after which the invitation can no longer be accepted (7 days after it was sent or resent) |
+| `created_at` | string\|null | ISO 8601 timestamp when it was first sent |
+
+### Errors
+
+| Status | Condition |
+|--------|-----------|
+| `401` | Missing or invalid token |
+| `403` | Token lacks `read` ability, no active subscription, or the user is not a member of the team |
+| `404` | Team not found |
+
+---
+
+## Revoke Invitation
+
+<Badge type="danger" text="DELETE" /> `/api/v1/teams/{team}/invitations/{invitation}`
+
+Requires ability: **admin** · Team role: **owner** or **admin**
+
+Revokes an invitation, so its link no longer works.
+
+### Request
+
+| Header | Value | Required |
+|--------|-------|----------|
+| `Authorization` | `Bearer shieldci_{token}` | Yes |
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `team` | integer | Team ID |
+| `invitation` | integer | Invitation ID (from [List Invitations](#list-invitations)) |
+
+```bash
+curl -X DELETE "https://shieldci.com/api/v1/teams/3/invitations/12" \
+  -H "Authorization: Bearer shieldci_{token}"
+```
+
+### Response
+
+```json
+{
+  "message": "Invitation revoked."
+}
+```
+
+### Errors
+
+| Status | Condition |
+|--------|-----------|
+| `401` | Missing or invalid token |
+| `403` | Token lacks `admin` ability, the user is not an owner or admin of the team, the team is a personal team, or the team is at its plan's member limit |
+| `404` | Team not found; `not_found`: the invitation does not exist or belongs to another team |
+
+---
+
+## Resend Invitation
+
+<Badge type="tip" text="POST" /> `/api/v1/teams/{team}/invitations/{invitation}/resend`
+
+Requires ability: **admin** · Team role: **owner** or **admin**
+
+Emails the invitation again and extends it to expire 7 days from now. The link stays the same. An expired invitation can be resent too.
+
+### Request
+
+| Header | Value | Required |
+|--------|-------|----------|
+| `Authorization` | `Bearer shieldci_{token}` | Yes |
+| `Idempotency-Key` | A unique key for this operation - see [Idempotent Requests](/api/#idempotent-requests) | No |
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `team` | integer | Team ID |
+| `invitation` | integer | Invitation ID (from [List Invitations](#list-invitations)) |
+
+```bash
+curl -X POST "https://shieldci.com/api/v1/teams/3/invitations/12/resend" \
+  -H "Authorization: Bearer shieldci_{token}"
+```
+
+### Response
+
+```json
+{
+  "message": "Invitation resent to new@example.com.",
+  "invitation": {
+    "id": 12,
+    "email": "new@example.com",
+    "role": "member",
+    "invited_by": { "id": 5, "name": "Jane Smith" },
+    "expires_at": "2026-03-15T09:30:00+00:00",
+    "created_at": "2026-03-01T11:00:00+00:00"
+  }
+}
+```
+
+### Errors
+
+| Status | Condition |
+|--------|-----------|
+| `400` | The `Idempotency-Key` header is malformed |
+| `401` | Missing or invalid token |
+| `403` | Token lacks `admin` ability, the user is not an owner or admin of the team, the team is a personal team, or the team is at its plan's member limit |
+| `404` | Team not found; `not_found`: the invitation does not exist or belongs to another team |
+| `409` | A request with the same `Idempotency-Key` is still running - retry after `Retry-After` seconds |
+| `422` | The `Idempotency-Key` was already used for a different request |
+
+---
+
+## Leave Team
+
+<Badge type="tip" text="POST" /> `/api/v1/teams/{team}/leave`
+
+Requires ability: **write**
+
+Removes you from the team. If it was the team the dashboard shows you, it switches to your personal team. The owner must [transfer ownership](#transfer-ownership) before leaving, and nobody can leave their personal team.
+
+### Request
+
+| Header | Value | Required |
+|--------|-------|----------|
+| `Authorization` | `Bearer shieldci_{token}` | Yes |
+| `Idempotency-Key` | A unique key for this operation - see [Idempotent Requests](/api/#idempotent-requests) | No |
+
+```bash
+curl -X POST "https://shieldci.com/api/v1/teams/3/leave" \
+  -H "Authorization: Bearer shieldci_{token}"
+```
+
+### Response
+
+```json
+{
+  "message": "You have left the team."
+}
+```
+
+### Errors
+
+| Status | Condition |
+|--------|-----------|
+| `400` | The `Idempotency-Key` header is malformed |
+| `401` | Missing or invalid token |
+| `403` | Token lacks `write` ability or no active subscription; `owner_cannot_leave`: you own the team; `cannot_leave_personal_team`: it is your personal team |
+| `404` | Team not found; `member_not_found`: you are not a member of the team |
+| `409` | A request with the same `Idempotency-Key` is still running - retry after `Retry-After` seconds |
+| `422` | The `Idempotency-Key` was already used for a different request |
+
+---
+
+## Transfer Ownership
+
+<Badge type="tip" text="POST" /> `/api/v1/teams/{team}/transfer/{user}`
+
+Requires ability: **admin** · Team role: **owner**
+
+Makes another member the team's owner. You stay on the team as an admin. The team's plan follows its owner, so the new owner needs a subscription of their own that covers the team's members, active projects and stored reports.
+
+### Request
+
+| Header | Value | Required |
+|--------|-------|----------|
+| `Authorization` | `Bearer shieldci_{token}` | Yes |
+| `Idempotency-Key` | A unique key for this operation - see [Idempotent Requests](/api/#idempotent-requests) | No |
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `team` | integer | Team ID |
+| `user` | integer | User ID of the member who becomes owner (from [List Members](#list-members)) |
+
+```bash
+curl -X POST "https://shieldci.com/api/v1/teams/3/transfer/8" \
+  -H "Authorization: Bearer shieldci_{token}"
+```
+
+### Response
+
+```json
+{
+  "message": "Ownership transferred to Bob Jones.",
+  "team": {
+    "id": 3,
+    "name": "Acme Corp",
+    "personal_team": false,
+    "owner_id": 8,
+    "member_count": 2,
+    "project_count": 5,
+    "created_at": "2026-02-10T09:00:00+00:00"
+  }
+}
+```
+
+### Errors
+
+| Status | Condition |
+|--------|-----------|
+| `400` | The `Idempotency-Key` header is malformed |
+| `401` | Missing or invalid token |
+| `403` | Token lacks `admin` ability, no active subscription, you are not the owner, or it is a personal team (`forbidden`) |
+| `403` | `new_owner_subscription_required`: the new owner has no subscription of their own |
+| `403` | `new_owner_member_limit_exceeded`: the new owner's plan does not cover the team's members |
+| `403` | `new_owner_project_limit_exceeded`: the new owner's plan does not cover the team's active projects - archive some or have them upgrade |
+| `403` | `new_owner_retention_shorter`: the new owner's plan keeps reports for less time, so some of the team's reports would be deleted |
+| `404` | Team or user not found; `member_not_found`: the user is not a member of the team |
+| `409` | `already_owner`: you named yourself; or a request with the same `Idempotency-Key` is still running - retry after `Retry-After` seconds |
+| `422` | The `Idempotency-Key` was already used for a different request |
+
+Each refusal's `message` says what to do, and names no plan.
+
+---
+
 ## Team Roles
 
 | Role | Value | Permissions |
 |------|-------|-------------|
-| Owner | `owner` | Full access including billing and team deletion. Assigned at team creation; not assignable via API. |
+| Owner | `owner` | Full access including billing and team deletion. Assigned at team creation; passed on only with [Transfer Ownership](#transfer-ownership). |
 | Admin | `admin` | Can manage projects and team members |
 | Member | `member` | Can create and edit projects |
 | Read Only | `readonly` | Can only view projects and reports |

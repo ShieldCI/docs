@@ -42,12 +42,18 @@ All endpoints require a valid Sanctum personal access token and an active subscr
 | `DELETE` | `/api/v1/reports/{report}` | admin | Delete a report |
 | `GET` | `/api/v1/teams` | read | List teams |
 | `POST` | `/api/v1/teams` | write | Create a team |
-| `GET` | `/api/v1/teams/{team}` | read | Get a team and its members |
+| `GET` | `/api/v1/teams/{team}` | read | Get a team |
+| `GET` | `/api/v1/teams/{team}/members` | read | List a team's members |
 | `PUT` | `/api/v1/teams/{team}` | write | Rename a team |
 | `DELETE` | `/api/v1/teams/{team}` | admin | Delete a team |
 | `POST` | `/api/v1/teams/{team}/members` | admin | Invite a member |
 | `PUT` | `/api/v1/teams/{team}/members/{user}` | admin | Update a member's role |
 | `DELETE` | `/api/v1/teams/{team}/members/{user}` | admin | Remove a member |
+| `GET` | `/api/v1/teams/{team}/invitations` | read | List pending invitations |
+| `DELETE` | `/api/v1/teams/{team}/invitations/{invitation}` | admin | Revoke an invitation |
+| `POST` | `/api/v1/teams/{team}/invitations/{invitation}/resend` | admin | Resend an invitation |
+| `POST` | `/api/v1/teams/{team}/leave` | write | Leave a team |
+| `POST` | `/api/v1/teams/{team}/transfer/{user}` | admin | Transfer ownership |
 
 ---
 
@@ -115,11 +121,12 @@ Each resource has one ID that the API accepts in URLs. Use the field listed here
 | Project | `id` | UUID string | `{project}` |
 | Report | `uuid` | UUID string | `{report}` |
 | Team | `id` | integer | `{team}`, and the `team_id` of a project |
-| User | `id` | integer | `{user}` in team member endpoints |
+| User | `id` | integer | `{user}` in team member and ownership transfer endpoints |
+| Team invitation | `id` | integer | `{invitation}` |
 | Personal access token | `id` | integer | `{token}` |
 | Notification | `id` | UUID string | `{notification}` |
 
-Projects, reports and notifications use UUIDs. Teams, users and tokens keep integer IDs: those are stable and will not change format.
+Projects, reports and notifications use UUIDs. Teams, users, tokens and team invitations keep integer IDs: those are stable and will not change format.
 
 Report responses no longer include the integer `id` that earlier releases returned next to `uuid`; it was removed in [ShieldCI release v1.13.0](https://shieldci.com/changelog). Identify reports by `uuid`.
 
