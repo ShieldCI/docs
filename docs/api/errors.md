@@ -47,6 +47,7 @@ Codes are stable: a code is never renamed or removed, though new codes may be ad
 
 | Code | Status | Meaning |
 |------|--------|---------|
+| `invalid_idempotency_key` | `400` | The `Idempotency-Key` header is malformed - see [Idempotent Requests](/api/#idempotent-requests) |
 | `unauthenticated` | `401` | No token, an invalid token, or a revoked token |
 | `email_not_verified` | `403` | The account behind the token has not verified its email address |
 | `subscription_required` | `403` | The account has no active subscription |
@@ -66,7 +67,10 @@ Codes are stable: a code is never renamed or removed, though new codes may be ad
 | `member_not_found` | `404` | The user is not a member of the team |
 | `method_not_allowed` | `405` | The endpoint does not support this HTTP method |
 | `export_in_progress` | `409` | A data export is already being prepared |
+| `idempotency_request_in_progress` | `409` | A request with the same `Idempotency-Key` is still running |
+| `precondition_failed` | `412` | `If-Match` does not match the resource's current `ETag` - see [Conditional Updates](/api/#conditional-updates) |
 | `validation_failed` | `422` | One or more fields failed validation; see `errors` |
+| `idempotency_key_reused` | `422` | The `Idempotency-Key` was already used for a different request |
 | `rate_limited` | `429` | You exceeded your plan's rate limit |
 | `server_error` | `500` | An unexpected server-side failure |
 
@@ -169,6 +173,7 @@ The resource does not exist or has been deleted. Another user's API token or not
 ```json
 {
   "error": "Invalid Idempotency Key",
+  "code": "invalid_idempotency_key",
   "message": "The Idempotency-Key header must be 1 to 255 visible ASCII characters."
 }
 ```
@@ -180,6 +185,7 @@ The `Idempotency-Key` header is empty, too long, or contains spaces or non-ASCII
 ```json
 {
   "error": "Conflict",
+  "code": "idempotency_request_in_progress",
   "message": "A request with this Idempotency-Key is still being processed. Retry once it has finished."
 }
 ```
@@ -191,6 +197,7 @@ The first request sent with this `Idempotency-Key` has not finished yet. Wait fo
 ```json
 {
   "error": "Precondition Failed",
+  "code": "precondition_failed",
   "message": "The resource was changed since you read it. Fetch it again and retry with its new ETag."
 }
 ```
@@ -202,6 +209,7 @@ The `If-Match` header named a version of the resource that is no longer current,
 ```json
 {
   "error": "Idempotency Key Reused",
+  "code": "idempotency_key_reused",
   "message": "This Idempotency-Key was already used for a different request. Use a new key for a new request."
 }
 ```
