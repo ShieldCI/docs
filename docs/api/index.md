@@ -25,7 +25,9 @@ All endpoints require a valid Sanctum personal access token and an active subscr
 | `DELETE` | `/api/v1/user` | admin | Delete your account |
 | `POST` | `/api/v1/user/export-data` | write | Request a data export |
 | `GET` | `/api/v1/user/notifications` | read | List notifications |
+| `POST` | `/api/v1/user/notifications/read-all` | write | Mark all notifications as read |
 | `PUT` | `/api/v1/user/notifications/{notification}/read` | write | Mark a notification as read |
+| `DELETE` | `/api/v1/user/notifications/{notification}` | write | Delete a notification |
 | `GET` | `/api/v1/tokens` | read | List personal access tokens |
 | `POST` | `/api/v1/tokens` | admin | Create a personal access token |
 | `DELETE` | `/api/v1/tokens/{token}` | admin | Revoke a personal access token |

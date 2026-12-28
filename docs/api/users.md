@@ -208,8 +208,15 @@ Returns a paginated list of notifications for the authenticated user, ordered by
 | `Authorization` | `Bearer shieldci_{token}` | Yes |
 | `Accept` | `application/json` | Recommended |
 
+| Query parameter | Type | Description |
+|-----------------|------|-------------|
+| `unread` | boolean | `true` (or `1`) lists only unread notifications; `false` (or `0`) lists them all, as leaving it out does |
+| `page` | integer | Page number (default 1) |
+
+The `links` of a filtered list keep the filter, so following `links.next` stays on unread notifications.
+
 ```bash
-curl "https://shieldci.com/api/v1/user/notifications?page=1" \
+curl "https://shieldci.com/api/v1/user/notifications?unread=true&page=1" \
   -H "Authorization: Bearer shieldci_{token}" \
   -H "Accept: application/json"
 ```
@@ -250,6 +257,12 @@ curl "https://shieldci.com/api/v1/user/notifications?page=1" \
 | `read_at` | string\|null | ISO 8601 timestamp when notification was read; null if unread |
 | `created_at` | string\|null | ISO 8601 creation timestamp |
 
+### Errors
+
+| Status | Condition |
+|--------|-----------|
+| `422` | `unread` is not one of `true`, `false`, `1`, `0` (an empty value is rejected too) |
+
 ---
 
 ## Mark Notification Read
@@ -281,6 +294,91 @@ curl -X PUT "https://shieldci.com/api/v1/user/notifications/550e8400-e29b-41d4-a
 ```json
 {
   "message": "Notification marked as read."
+}
+```
+
+### Errors
+
+| Status | Condition |
+|--------|-----------|
+| `404` | Notification not found or belongs to another user |
+
+---
+
+## Mark All Notifications Read
+
+<Badge type="tip" text="POST" /> `/api/v1/user/notifications/read-all`
+
+Requires ability: **write**
+
+Marks every unread notification of the authenticated user as read. Notifications already read keep their `read_at`.
+
+### Request
+
+| Header | Value | Required |
+|--------|-------|----------|
+| `Authorization` | `Bearer shieldci_{token}` | Yes |
+| `Idempotency-Key` | A unique key for this operation - see [Idempotent Requests](/api/#idempotent-requests) | No |
+
+No request body required.
+
+```bash
+curl -X POST https://shieldci.com/api/v1/user/notifications/read-all \
+  -H "Authorization: Bearer shieldci_{token}"
+```
+
+### Response
+
+```json
+{
+  "message": "All notifications marked as read.",
+  "marked": 3
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `marked` | integer | How many unread notifications were marked as read; `0` when there were none |
+
+### Errors
+
+| Status | Condition |
+|--------|-----------|
+| `400` | The `Idempotency-Key` header is malformed |
+| `409` | A request with the same `Idempotency-Key` is still running - retry after `Retry-After` seconds |
+| `422` | The `Idempotency-Key` was already used for a different request |
+
+---
+
+## Delete Notification
+
+<Badge type="danger" text="DELETE" /> `/api/v1/user/notifications/{notification}`
+
+Requires ability: **write**
+
+Deletes a notification of the authenticated user. It cannot be restored.
+
+### Request
+
+| Header | Value | Required |
+|--------|-------|----------|
+| `Authorization` | `Bearer shieldci_{token}` | Yes |
+| `Accept` | `application/json` | Recommended |
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `notification` | UUID string | The `id` of the notification to delete |
+
+```bash
+curl -X DELETE "https://shieldci.com/api/v1/user/notifications/550e8400-e29b-41d4-a716-446655440000" \
+  -H "Authorization: Bearer shieldci_{token}"
+```
+
+### Response
+
+```json
+{
+  "message": "Notification deleted."
 }
 ```
 

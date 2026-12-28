@@ -68,11 +68,11 @@ Each token is granted one or more abilities that determine what it can do. Abili
 | Ability | Includes | What it grants |
 |---------|----------|----------------|
 | `read` | none | View projects, reports, teams, and notifications |
-| `write` | `read` | Create and update projects, reports, and teams (includes read) |
-| `admin` | `write`, `read` | Manage tokens (including project API tokens), delete resources, and team members (includes write) |
+| `write` | `read` | Create and update projects, reports, and teams, and mark your notifications read or delete them (includes read) |
+| `admin` | `write`, `read` | Manage tokens (including project API tokens), delete projects, reports, teams and your account, and manage team members (includes write) |
 | `*` | everything | Satisfies all ability checks (wildcard) |
 
-A token with `write` ability can call any `read` or `write` endpoint. A token with `admin` ability can call any endpoint, including token management and deletion operations.
+A token with `write` ability can call any `read` or `write` endpoint. A token with `admin` ability can call any endpoint, including token management and deletion operations. Deleting one of your own notifications needs only `write`.
 
 ## Using Your Token
 
