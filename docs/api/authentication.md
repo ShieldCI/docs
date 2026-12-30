@@ -67,12 +67,12 @@ Each token is granted one or more abilities that determine what it can do. Abili
 
 | Ability | Includes | What it grants |
 |---------|----------|----------------|
-| `read` | none | View projects, reports, teams, and notifications |
-| `write` | `read` | Create and update projects, reports, and teams (includes read) |
+| `read` | none | View projects, reports, issues, teams, and notifications |
+| `write` | `read` | Create and update projects, reports, and teams, and triage issues: suppress, assign, comment and ticket them (includes read) |
 | `admin` | `write`, `read` | Manage tokens (including project API tokens), delete resources, and team members (includes write) |
 | `*` | everything | Satisfies all ability checks (wildcard) |
 
-A token with `write` ability can call any `read` or `write` endpoint. A token with `admin` ability can call any endpoint, including token management and deletion operations.
+A token with `write` ability can call any `read` or `write` endpoint. A token with `admin` ability can call any endpoint, including token management and deletion operations. Removing an issue's suppression, assignment, comment or ticket link needs only `write`.
 
 ## Using Your Token
 
