@@ -48,6 +48,15 @@ All endpoints require a valid Sanctum personal access token and an active subscr
 | `POST` | `/api/v1/teams/{team}/members` | admin | Invite a member |
 | `PUT` | `/api/v1/teams/{team}/members/{user}` | admin | Update a member's role |
 | `DELETE` | `/api/v1/teams/{team}/members/{user}` | admin | Remove a member |
+| `GET` | `/api/v1/projects/{project}/webhooks` | read | List a project's webhooks |
+| `POST` | `/api/v1/projects/{project}/webhooks` | write | Create a webhook |
+| `GET` | `/api/v1/projects/{project}/webhooks/{webhook}` | read | Get a webhook |
+| `PUT` | `/api/v1/projects/{project}/webhooks/{webhook}` | write | Update a webhook |
+| `DELETE` | `/api/v1/projects/{project}/webhooks/{webhook}` | admin | Delete a webhook |
+| `POST` | `/api/v1/projects/{project}/webhooks/{webhook}/toggle` | write | Turn a webhook on or off |
+| `POST` | `/api/v1/projects/{project}/webhooks/{webhook}/test` | write | Send a test delivery |
+| `GET` | `/api/v1/projects/{project}/integrations` | read | Get a project's integration status |
+| `GET` | `/api/v1/teams/{team}/integrations` | read | Get a team's integration status |
 
 ---
 
@@ -83,7 +92,7 @@ Every endpoint requires a minimum ability. Use the least-privileged token that c
 | Ability | What it covers |
 |---------|---------------|
 | `read` | View projects, reports, teams, and notifications |
-| `write` | Create and update projects, reports, and teams (includes `read`) |
+| `write` | Create and update projects, reports, teams, and webhooks (includes `read`) |
 | `admin` | Manage tokens (including project API tokens), delete resources, and team members (includes `write`) |
 
 ### 4. Identify resources
@@ -118,8 +127,9 @@ Each resource has one ID that the API accepts in URLs. Use the field listed here
 | User | `id` | integer | `{user}` in team member endpoints |
 | Personal access token | `id` | integer | `{token}` |
 | Notification | `id` | UUID string | `{notification}` |
+| Webhook | `id` | integer | `{webhook}` |
 
-Projects, reports and notifications use UUIDs. Teams, users and tokens keep integer IDs: those are stable and will not change format.
+Projects, reports and notifications use UUIDs. Teams, users, tokens and webhooks keep integer IDs: those are stable and will not change format.
 
 Report responses no longer include the integer `id` that earlier releases returned next to `uuid`; it was removed in [ShieldCI release v1.13.0](https://shieldci.com/changelog). Identify reports by `uuid`.
 
@@ -164,7 +174,7 @@ curl -X PUT https://shieldci.com/api/v1/projects/{project} \
 - The `ETag` covers only what you can change through the API, plus a project's archived state. A new report for a project does not change its `ETag`.
 - Without `If-Match`, updates work as before: the last write wins.
 
-Endpoints that change a team member's role or mark a notification as read do not support `If-Match`.
+Endpoints that change a team member's role, mark a notification as read or update a webhook do not support `If-Match`.
 
 ---
 
@@ -177,6 +187,7 @@ Endpoints that change a team member's role or mark a notification as read do not
 | [Projects](/api/projects) | Manage the projects your ShieldCI package reports to |
 | [Reports](/api/reports) | View and delete analysis reports |
 | [Teams](/api/teams) | Create teams and manage their members |
+| [Webhooks & Integrations](/api/webhooks) | Manage a project's webhooks and read integration status |
 
 ---
 
