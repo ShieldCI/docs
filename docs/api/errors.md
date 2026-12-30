@@ -67,11 +67,13 @@ Codes are stable: a code is never renamed or removed, though new codes may be ad
 | `member_not_found` | `404` | The user is not a member of the team |
 | `method_not_allowed` | `405` | The endpoint does not support this HTTP method |
 | `export_in_progress` | `409` | A data export is already being prepared |
+| `ticket_tracker_not_configured` | `409` | The project's ticket tracker can't take a ticket: it is the built-in one, or has no verified integration |
+| `ticket_already_linked` | `409` | The issue already has a ticket |
 | `idempotency_request_in_progress` | `409` | A request with the same `Idempotency-Key` is still running |
 | `precondition_failed` | `412` | `If-Match` does not match the resource's current `ETag` - see [Conditional Updates](/api/#conditional-updates) |
 | `validation_failed` | `422` | One or more fields failed validation; see `errors` |
 | `idempotency_key_reused` | `422` | The `Idempotency-Key` was already used for a different request |
-| `rate_limited` | `429` | You exceeded your plan's rate limit |
+| `rate_limited` | `429` | You exceeded your plan's rate limit or an [endpoint limit](/api/rate-limits#endpoint-limits) |
 | `server_error` | `500` | An unexpected server-side failure |
 
 Other statuses use a code named after the status, such as `bad_request` (`400`), `conflict` (`409`), `payload_too_large` (`413`), `unsupported_media_type` (`415`) or `service_unavailable` (`503`), and `http_error` for any status without one.
@@ -242,7 +244,7 @@ One or more request fields failed validation. Inspect the `errors` object: each 
 }
 ```
 
-You have exceeded your plan's rate limit. The `Retry-After` response header contains the number of seconds to wait; the `retry_after` field in the JSON body mirrors this value for clients that cannot easily inspect headers. See [Rate Limits](/api/rate-limits) for per-plan allowances.
+You have exceeded your plan's rate limit, or an [endpoint limit](/api/rate-limits#endpoint-limits) such as the hourly ticket limit. The `Retry-After` response header contains the number of seconds to wait; the `retry_after` field in the JSON body mirrors this value for clients that cannot easily inspect headers. See [Rate Limits](/api/rate-limits) for per-plan allowances.
 
 ### 500 - Server Error
 

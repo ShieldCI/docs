@@ -497,6 +497,7 @@ export default defineConfig({
                                 { text: 'Tokens', link: '/api/tokens' },
                                 { text: 'Projects', link: '/api/projects' },
                                 { text: 'Reports', link: '/api/reports' },
+                                { text: 'Issues', link: '/api/issues' },
                                 { text: 'Teams', link: '/api/teams' },
                             ]
                         },

@@ -82,6 +82,16 @@ async function apiRequest(url, options, retries = 3, attempt = 0) {
 }
 ```
 
+## Endpoint Limits
+
+Some endpoints have a limit of their own on top of your plan's:
+
+| Endpoint | Limit |
+|----------|-------|
+| [Create Ticket](/api/issues#create-ticket) | 60 requests an hour per user, shared with ticket creation and ticket-integration setup in the dashboard |
+
+On these endpoints the `X-RateLimit-*` headers show whichever limit has fewer requests left, usually the endpoint's own. A `429` from an endpoint limit carries its own `Retry-After`.
+
 ## Related
 
 - [Authentication](/api/authentication) - How to obtain and use API tokens

@@ -40,6 +40,18 @@ All endpoints require a valid Sanctum personal access token and an active subscr
 | `GET` | `/api/v1/projects/{project}/reports` | read | List reports for a project |
 | `GET` | `/api/v1/reports/{report}` | read | Get a full report |
 | `DELETE` | `/api/v1/reports/{report}` | admin | Delete a report |
+| `GET` | `/api/v1/projects/{project}/issues` | read | List the issues of a project's latest report |
+| `GET` | `/api/v1/projects/{project}/issues/{fingerprint}` | read | Get an issue with its history and comments |
+| `POST` | `/api/v1/projects/{project}/issues/{fingerprint}/suppression` | write | Suppress an issue |
+| `DELETE` | `/api/v1/projects/{project}/issues/{fingerprint}/suppression` | write | Unsuppress an issue |
+| `POST` | `/api/v1/projects/{project}/issues/{fingerprint}/assignment` | write | Assign an issue |
+| `PUT` | `/api/v1/projects/{project}/issues/{fingerprint}/assignment` | write | Update an assignment |
+| `DELETE` | `/api/v1/projects/{project}/issues/{fingerprint}/assignment` | write | Unassign an issue |
+| `POST` | `/api/v1/projects/{project}/issues/{fingerprint}/comments` | write | Comment on an issue |
+| `PUT` | `/api/v1/projects/{project}/issues/{fingerprint}/comments/{comment}` | write | Edit a comment |
+| `DELETE` | `/api/v1/projects/{project}/issues/{fingerprint}/comments/{comment}` | write | Delete a comment |
+| `POST` | `/api/v1/projects/{project}/issues/{fingerprint}/ticket` | write | Send an issue to your tracker |
+| `DELETE` | `/api/v1/projects/{project}/issues/{fingerprint}/ticket` | write | Unlink an issue's ticket |
 | `GET` | `/api/v1/teams` | read | List teams |
 | `POST` | `/api/v1/teams` | write | Create a team |
 | `GET` | `/api/v1/teams/{team}` | read | Get a team and its members |
@@ -82,8 +94,8 @@ Every endpoint requires a minimum ability. Use the least-privileged token that c
 
 | Ability | What it covers |
 |---------|---------------|
-| `read` | View projects, reports, teams, and notifications |
-| `write` | Create and update projects, reports, and teams (includes `read`) |
+| `read` | View projects, reports, issues, teams, and notifications |
+| `write` | Create and update projects, reports, and teams, and triage issues (includes `read`) |
 | `admin` | Manage tokens (including project API tokens), delete resources, and team members (includes `write`) |
 
 ### 4. Identify resources
@@ -118,6 +130,8 @@ Each resource has one ID that the API accepts in URLs. Use the field listed here
 | User | `id` | integer | `{user}` in team member endpoints |
 | Personal access token | `id` | integer | `{token}` |
 | Notification | `id` | UUID string | `{notification}` |
+| Issue | `fingerprint` | 64-character hex string | `{fingerprint}` |
+| Issue comment | `uuid` | UUID string | `{comment}` |
 
 Projects, reports and notifications use UUIDs. Teams, users and tokens keep integer IDs: those are stable and will not change format.
 
@@ -164,7 +178,7 @@ curl -X PUT https://shieldci.com/api/v1/projects/{project} \
 - The `ETag` covers only what you can change through the API, plus a project's archived state. A new report for a project does not change its `ETag`.
 - Without `If-Match`, updates work as before: the last write wins.
 
-Endpoints that change a team member's role or mark a notification as read do not support `If-Match`.
+Endpoints that change a team member's role, mark a notification as read, update an issue's assignment or edit an issue comment do not support `If-Match`.
 
 ---
 
@@ -176,6 +190,7 @@ Endpoints that change a team member's role or mark a notification as read do not
 | [Tokens](/api/tokens) | Create and revoke personal access tokens |
 | [Projects](/api/projects) | Manage the projects your ShieldCI package reports to |
 | [Reports](/api/reports) | View and delete analysis reports |
+| [Issues](/api/issues) | List, suppress, assign, comment on and ticket a project's issues |
 | [Teams](/api/teams) | Create teams and manage their members |
 
 ---
