@@ -52,7 +52,7 @@ Codes are stable: a code is never renamed or removed, though new codes may be ad
 | `email_not_verified` | `403` | The account behind the token has not verified its email address |
 | `subscription_required` | `403` | The account has no active subscription |
 | `insufficient_ability` | `403` | The token lacks the ability the endpoint requires |
-| `forbidden` | `403` | You may not perform this action on this resource: you are not a member of its team, your team role does not allow it, the project is [archived](/api/projects#archive-project), or (when creating a project) the team's plan does not cover it |
+| `forbidden` | `403` | You may not perform this action on this resource: you are not a member of its team, your team role does not allow it, the project is [archived](/api/projects#archive-project), or the team's plan does not cover it (when creating a project, or managing webhooks) |
 | `project_limit_reached` | `403` | Creating a project would exceed the team's [project limit](/api/projects#project-limit-reached) |
 | `unarchive_limit_reached` | `403` | Unarchiving the project would exceed the team's project limit |
 | `project_archived` | `403` | The project was archived while the update was being saved, so nothing was changed |
@@ -67,9 +67,11 @@ Codes are stable: a code is never renamed or removed, though new codes may be ad
 | `member_not_found` | `404` | The user is not a member of the team |
 | `method_not_allowed` | `405` | The endpoint does not support this HTTP method |
 | `export_in_progress` | `409` | A data export is already being prepared |
+| `webhook_inactive` | `409` | The webhook is turned off, so it was not tested |
 | `idempotency_request_in_progress` | `409` | A request with the same `Idempotency-Key` is still running |
 | `precondition_failed` | `412` | `If-Match` does not match the resource's current `ETag` - see [Conditional Updates](/api/#conditional-updates) |
 | `validation_failed` | `422` | One or more fields failed validation; see `errors` |
+| `webhook_test_failed` | `422` | A webhook's test delivery was refused or could not be sent; `message` says why |
 | `idempotency_key_reused` | `422` | The `Idempotency-Key` was already used for a different request |
 | `rate_limited` | `429` | You exceeded your plan's rate limit |
 | `server_error` | `500` | An unexpected server-side failure |
@@ -85,11 +87,11 @@ Other statuses use a code named after the status, such as `bad_request` (`400`),
 | `202` | Accepted | Request accepted for async processing (e.g., data export) |
 | `400` | Bad Request | The `Idempotency-Key` header is malformed - see [Idempotent Requests](/api/#idempotent-requests) |
 | `401` | Unauthenticated | No token, invalid token, or revoked token |
-| `403` | Forbidden | Valid token but insufficient ability, unverified email address, no active subscription, not a member of the resource's team, a team role that does not allow the action, an [archived](/api/projects#archive-project) project, or the team's [project limit](/api/projects#project-limit-reached) |
+| `403` | Forbidden | Valid token but insufficient ability, unverified email address, no active subscription, not a member of the resource's team, a team role that does not allow the action, an [archived](/api/projects#archive-project) project, the team's [project limit](/api/projects#project-limit-reached), or a team owner's plan that does not include the feature |
 | `404` | Not Found | Resource does not exist, is another user's token or notification, or (on team member endpoints) the user is not a member of the team |
 | `409` | Conflict | Operation conflicts with current state (e.g., duplicate export), or a request with the same `Idempotency-Key` is still running |
 | `412` | Precondition Failed | The `If-Match` header does not match the resource's current `ETag` - see [Conditional Updates](/api/#conditional-updates) |
-| `422` | Unprocessable Entity | Validation failed (the `errors` object has field-level details), or an `Idempotency-Key` was reused for a different request |
+| `422` | Unprocessable Entity | Validation failed (the `errors` object has field-level details), an `Idempotency-Key` was reused for a different request, or a webhook's test delivery failed |
 | `405` | Method Not Allowed | HTTP verb not supported for this endpoint |
 | `429` | Too Many Requests | Rate limit exceeded; see `Retry-After` header |
 | `500` | Server Error | Unexpected server-side failure |

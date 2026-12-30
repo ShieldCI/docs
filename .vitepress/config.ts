@@ -498,6 +498,7 @@ export default defineConfig({
                                 { text: 'Projects', link: '/api/projects' },
                                 { text: 'Reports', link: '/api/reports' },
                                 { text: 'Teams', link: '/api/teams' },
+                                { text: 'Webhooks & Integrations', link: '/api/webhooks' },
                             ]
                         },
                     ]
